@@ -147,6 +147,7 @@ export async function POST(request: Request) {
     const verifiedItems: Array<{
       product_id: string | null;
       product_name: string;
+      image_url: string;
       quantity: number;
       size: string;
       flavour: string;
@@ -154,6 +155,11 @@ export async function POST(request: Request) {
       unit_price: number;
       total_price: number;
     }> = [];
+
+    const siteOrigin =
+      process.env.NEXT_PUBLIC_SITE_URL ||
+      request.headers.get("origin") ||
+      "http://localhost:3000";
 
     for (const item of input.items) {
       if (item.product_id.startsWith("custom-cake::")) {
@@ -195,6 +201,7 @@ export async function POST(request: Request) {
         verifiedItems.push({
           product_id: null,
           product_name: `Custom Cake (${customPricing.tier.label})`,
+          image_url: `${siteOrigin}/images/logo.png`,
           quantity: item.quantity,
           size: customPricing.tier.weight,
           flavour: customPricing.sponge.name,
@@ -231,9 +238,15 @@ export async function POST(request: Request) {
       const totalPrice = unitPrice * item.quantity;
       subtotal += totalPrice;
 
+      const rawImg = product.images?.[0] || "/images/logo.png";
+      const absoluteImg = rawImg.startsWith("http")
+        ? rawImg
+        : `${siteOrigin}${rawImg.startsWith("/") ? "" : "/"}${rawImg}`;
+
       verifiedItems.push({
         product_id: product.id,
         product_name: product.name,
+        image_url: absoluteImg,
         quantity: item.quantity,
         size: item.size || product.sizes?.[0]?.label || "Standard",
         flavour: item.flavour || product.flavours?.[0]?.name || "Classic",
@@ -358,6 +371,7 @@ export async function POST(request: Request) {
       deliveryTime: input.delivery_time,
       items: verifiedItems.map((vi) => ({
         productName: vi.product_name,
+        imageUrl: vi.image_url,
         size: vi.size,
         flavour: vi.flavour,
         quantity: vi.quantity,

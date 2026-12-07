@@ -96,6 +96,7 @@ export function buildWhatsAppOrderUrl(params: {
   deliveryTime: string;
   items: Array<{
     productName: string;
+    imageUrl?: string;
     size: string;
     flavour: string;
     quantity: number;
@@ -118,6 +119,7 @@ export function buildWhatsAppOrderUrl(params: {
     .map((item, idx) => {
       const lines = [
         `${idx + 1}. ${item.productName}`,
+        item.imageUrl ? `Product Image: ${item.imageUrl}` : null,
         `Size: ${item.size || "Standard"}`,
         `Flavour: ${item.flavour || "Classic"}`,
         item.isEggless ? `Preference: Eggless` : `Preference: Regular`,
