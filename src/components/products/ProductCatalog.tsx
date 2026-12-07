@@ -198,24 +198,25 @@ export function ProductCatalog({
             {filteredProducts.map((product, index) => (
               <motion.article
                 key={product.id}
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
+                initial={{ opacity: 0, y: 26, scale: 0.97 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
                 viewport={{ once: true, amount: 0.12 }}
                 transition={{ duration: 0.45, delay: Math.min(index * 0.06, 0.3) }}
-                whileHover={{ y: -6 }}
-                className="group rounded-3xl bg-white border border-[#F7C8D8]/80 shadow-sm hover:shadow-xl hover:shadow-[#D9A08C]/15 transition-all duration-300 overflow-hidden flex flex-col"
+                whileHover={{ y: -8, rotateX: 2, rotateY: -2 }}
+                style={{ transformPerspective: 1000 }}
+                className="group rounded-3xl bg-white border border-[#F7C8D8]/80 shadow-sm hover:shadow-2xl hover:shadow-[#D9A08C]/25 transition-all duration-300 overflow-hidden flex flex-col"
               >
-                {/* Image Container */}
+                {/* Image Container (3D Floating Cutout Stage) */}
                 <div
                   onClick={() => onSelectProduct(product)}
-                  className="relative h-64 w-full overflow-hidden bg-[#FCE8EF] cursor-pointer"
+                  className="relative h-64 w-full overflow-hidden bg-gradient-to-b from-[#FFF7EB] via-[#FCE8EF]/70 to-[#F7C8D8]/30 cursor-pointer flex items-center justify-center p-5"
                 >
                   <Image
                     src={product.images?.[0] || "/images/logo.png"}
                     alt={product.name}
                     fill
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    className="object-cover group-hover:scale-108 transition-transform duration-500"
+                    className="object-contain p-4 group-hover:scale-110 group-hover:-translate-y-1.5 transition-all duration-500"
                   />
 
                   {/* Badges */}
@@ -230,6 +231,12 @@ export function ProductCatalog({
                         {product.category.name}
                       </span>
                     )}
+                  </div>
+
+                  <div className="absolute bottom-3 left-3.5 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                    <span className="px-3 py-1 rounded-full bg-white/90 backdrop-blur-sm text-[#5C352A] text-[11px] font-bold shadow">
+                      360° 3D View
+                    </span>
                   </div>
 
                   <div className="absolute top-3.5 right-3.5">

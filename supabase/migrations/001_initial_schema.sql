@@ -396,3 +396,12 @@ CREATE POLICY "Admins can delete bakery media"
 CREATE POLICY "Public can upload review images"
   ON storage.objects FOR INSERT
   WITH CHECK (bucket_id = 'review-images');
+
+-- ============================================================================
+-- 6. SCHEMA & TABLE GRANTS (Required for PostgREST / Supabase API keys)
+-- ============================================================================
+GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
+GRANT ALL ON ALL TABLES IN SCHEMA public TO service_role;
+GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO anon, authenticated;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated;

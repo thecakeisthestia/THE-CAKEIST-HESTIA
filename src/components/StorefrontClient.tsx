@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { motion, useScroll, useSpring } from "framer-motion";
 import type { StorefrontData } from "@/lib/supabase/queries";
 import type { Product } from "@/types/database";
 import { LuxuryLoader } from "@/components/ui/LuxuryLoader";
@@ -8,6 +9,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { HeroSection } from "@/components/hero/HeroSection";
 import { ProductCatalog } from "@/components/products/ProductCatalog";
 import { ProductDetailModal } from "@/components/products/ProductDetailModal";
+import { CustomCakeBuilder } from "@/components/customizer/CustomCakeBuilder";
 import { AboutSection } from "@/components/sections/AboutSection";
 import { GallerySection } from "@/components/sections/GallerySection";
 import { ReviewsSection } from "@/components/sections/ReviewsSection";
@@ -22,6 +24,12 @@ export function StorefrontClient({ data }: { data: StorefrontData }) {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const { items, setIsCartOpen } = useCart();
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 160,
+    damping: 26,
+    restDelta: 0.001,
+  });
 
   const handleOrderNow = () => {
     if (items.length > 0) {
@@ -34,6 +42,10 @@ export function StorefrontClient({ data }: { data: StorefrontData }) {
 
   return (
     <>
+      <motion.div
+        style={{ scaleX }}
+        className="fixed top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#F7C8D8] via-[#D9A08C] to-[#5C352A] origin-left z-[70]"
+      />
       <LuxuryLoader />
       <Navbar onOrderNow={handleOrderNow} />
 
@@ -51,6 +63,8 @@ export function StorefrontClient({ data }: { data: StorefrontData }) {
           categories={data.categories}
           onSelectProduct={setSelectedProduct}
         />
+
+        <CustomCakeBuilder />
 
         <AboutSection
           about={data.settings.about}

@@ -4,8 +4,9 @@ import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, ShoppingBag, X } from "lucide-react";
+import { Menu, ShoppingBag, X, User, LogOut } from "lucide-react";
 import { useCart } from "@/components/cart/CartContext";
+import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
 interface NavbarProps {
   onOrderNow: () => void;
@@ -14,6 +15,7 @@ interface NavbarProps {
 const NAV_LINKS = [
   { label: "Home", href: "#home" },
   { label: "Our Cakes", href: "#cakes" },
+  { label: "Customise Order", href: "#customise" },
   { label: "About Us", href: "#about" },
   { label: "Gallery", href: "#gallery" },
   { label: "Contact", href: "#contact" },
@@ -22,6 +24,11 @@ const NAV_LINKS = [
 export function Navbar({ onOrderNow }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [authUser, setAuthUser] = useState<{
+    authenticated: boolean;
+    role: string | null;
+    email?: string;
+  }>({ authenticated: false, role: null });
   const { totalItems, setIsCartOpen, justAddedPulse } = useCart();
 
   useEffect(() => {
@@ -32,6 +39,23 @@ export function Navbar({ onOrderNow }: NavbarProps) {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  useEffect(() => {
+    fetch("/api/auth/role")
+      .then((r) => r.json())
+      .then((d) => {
+        if (d?.authenticated) setAuthUser(d);
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleSignOut = async () => {
+    if (!isSupabaseConfigured()) return;
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    setAuthUser({ authenticated: false, role: null });
+    window.location.reload();
+  };
 
   return (
     <header
@@ -95,6 +119,26 @@ export function Navbar({ onOrderNow }: NavbarProps) {
             )}
           </motion.button>
 
+          {authUser.authenticated ? (
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white/85 border border-[#F7C8D8] text-[#5C352A] text-xs font-semibold hover:bg-[#FCE8EF] transition-colors"
+              title="Sign out"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span>Sign Out</span>
+            </button>
+          ) : (
+            <Link
+              href="/login"
+              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white/85 border border-[#F7C8D8] text-[#5C352A] text-xs font-semibold hover:bg-[#FCE8EF] transition-colors"
+            >
+              <User className="w-3.5 h-3.5" />
+              <span>Login</span>
+            </Link>
+          )}
+
           <button
             type="button"
             onClick={onOrderNow}
@@ -138,6 +182,26 @@ export function Navbar({ onOrderNow }: NavbarProps) {
                   {link.label}
                 </a>
               ))}
+              {authUser.authenticated ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    handleSignOut();
+                  }}
+                  className="py-2 text-left text-base font-medium text-[#5C352A] border-b border-[#F7C8D8]/40"
+                >
+                  Sign Out
+                </button>
+              ) : (
+                <Link
+                  href="/login"
+                  onClick={() => setMobileOpen(false)}
+                  className="py-2 text-base font-medium text-[#5C352A] border-b border-[#F7C8D8]/40"
+                >
+                  Login / Sign Up
+                </Link>
+              )}
               <button
                 type="button"
                 onClick={() => {

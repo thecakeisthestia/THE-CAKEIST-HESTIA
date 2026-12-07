@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { MessageCircle, X } from "lucide-react";
 import type { ContactSettings } from "@/types/database";
 
@@ -97,14 +96,6 @@ export function Footer({ contact }: { contact: ContactSettings }) {
                 <a href="#contact" className="hover:text-[#F7C8D8] transition-colors">
                   Contact
                 </a>
-              </li>
-              <li>
-                <Link
-                  href="/admin"
-                  className="hover:text-[#F7C8D8] transition-colors"
-                >
-                  Owner Portal
-                </Link>
               </li>
             </ul>
           </div>

@@ -6,6 +6,10 @@ import {
   computeProductUnitPrice,
   DEFAULT_SITE_SETTINGS,
 } from "@/lib/utils";
+import {
+  computeCustomCakePrice,
+  type CustomCakeConfig,
+} from "@/lib/custom-cake";
 import type {
   BusinessSettings,
   ContactSettings,
@@ -13,14 +17,14 @@ import type {
 } from "@/types/database";
 
 const orderItemInputSchema = z.object({
-  product_id: z.string().uuid(),
+  product_id: z.string().min(1),
   quantity: z.number().int().min(1).max(50),
   size: z.string().max(80).default(""),
   flavour: z.string().max(80).default(""),
   customization: z
     .object({
       is_eggless: z.boolean().default(false),
-      custom_message: z.string().max(100).default(""),
+      custom_message: z.string().max(400).default(""),
     })
     .default({ is_eggless: false, custom_message: "" }),
 });
@@ -111,31 +115,37 @@ export async function POST(request: Request) {
       );
     }
 
-    // 2. Fetch referenced products from Supabase (NEVER trust client prices)
-    const productIds = Array.from(
-      new Set(input.items.map((item) => item.product_id))
+    // 2. Fetch referenced standard products from Supabase (NEVER trust client prices)
+    const standardProductIds = Array.from(
+      new Set(
+        input.items
+          .filter((item) => !item.product_id.startsWith("custom-cake::"))
+          .map((item) => item.product_id)
+      )
     );
-    const { data: dbProducts, error: prodError } = await admin
-      .from("products")
-      .select("*")
-      .in("id", productIds);
-
-    if (prodError || !dbProducts) {
-      return NextResponse.json(
-        { error: "Unable to verify products. Please try again." },
-        { status: 500 }
-      );
-    }
-
     const productMap = new Map<string, Product>();
-    for (const p of dbProducts as Product[]) {
-      productMap.set(p.id, p);
+    if (standardProductIds.length > 0) {
+      const { data: dbProducts, error: prodError } = await admin
+        .from("products")
+        .select("*")
+        .in("id", standardProductIds);
+
+      if (prodError || !dbProducts) {
+        return NextResponse.json(
+          { error: "Unable to verify products. Please try again." },
+          { status: 500 }
+        );
+      }
+
+      for (const p of dbProducts as Product[]) {
+        productMap.set(p.id, p);
+      }
     }
 
     // 3. Validate availability and calculate server-side totals
     let subtotal = 0;
     const verifiedItems: Array<{
-      product_id: string;
+      product_id: string | null;
       product_name: string;
       quantity: number;
       size: string;
@@ -146,6 +156,58 @@ export async function POST(request: Request) {
     }> = [];
 
     for (const item of input.items) {
+      if (item.product_id.startsWith("custom-cake::")) {
+        let parsedConfig: CustomCakeConfig;
+        try {
+          parsedConfig = JSON.parse(
+            item.product_id.slice("custom-cake::".length)
+          ) as CustomCakeConfig;
+        } catch {
+          return NextResponse.json(
+            { error: "Invalid custom cake configuration." },
+            { status: 400 }
+          );
+        }
+
+        const customPricing = computeCustomCakePrice(parsedConfig);
+        const unitPrice = customPricing.unitPrice;
+        const totalPrice = unitPrice * item.quantity;
+        subtotal += totalPrice;
+
+        const toppingsList = customPricing.toppings
+          .map((t) => t.name)
+          .join(", ");
+        const customSummary = [
+          `Frosting: ${customPricing.frosting.name}`,
+          `Drip: ${customPricing.drip.name}`,
+          toppingsList ? `Toppings: ${toppingsList}` : null,
+          parsedConfig.occasion ? `Occasion: ${parsedConfig.occasion}` : null,
+          parsedConfig.cakeMessage
+            ? `Cake Message: "${parsedConfig.cakeMessage}"`
+            : null,
+          parsedConfig.designNotes
+            ? `Design Notes: ${parsedConfig.designNotes}`
+            : null,
+        ]
+          .filter(Boolean)
+          .join(" | ");
+
+        verifiedItems.push({
+          product_id: null,
+          product_name: `Custom Cake (${customPricing.tier.label})`,
+          quantity: item.quantity,
+          size: customPricing.tier.weight,
+          flavour: customPricing.sponge.name,
+          customization: {
+            is_eggless: Boolean(parsedConfig.isEggless),
+            custom_message: customSummary,
+          },
+          unit_price: unitPrice,
+          total_price: totalPrice,
+        });
+        continue;
+      }
+
       const product = productMap.get(item.product_id);
       if (!product || !product.is_active) {
         return NextResponse.json(

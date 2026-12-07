@@ -144,7 +144,7 @@ export function AdminDashboardClient({
   const handleSignOut = async () => {
     const supabase = createClient();
     await supabase.auth.signOut();
-    router.refresh();
+    window.location.assign("/admin");
   };
 
   const uploadFile = async (file: File, bucket: string): Promise<string> => {

@@ -1,5 +1,12 @@
 import { NextResponse } from "next/server";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
 import { requireAdminUser } from "@/lib/supabase/auth-admin";
+
+const execFileAsync = promisify(execFile);
 
 const ALLOWED_BUCKETS = new Set([
   "product-images",
@@ -7,6 +14,36 @@ const ALLOWED_BUCKETS = new Set([
   "site-assets",
   "review-images",
 ]);
+
+async function tryRemoveBackground(
+  inputBuffer: Buffer,
+  originalExt: string
+): Promise<{ buffer: Buffer; ext: string; contentType: string } | null> {
+  const tmpDir = os.tmpdir();
+  const stamp = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const inPath = path.join(tmpDir, `cake-in-${stamp}.${originalExt}`);
+  const outPath = path.join(tmpDir, `cake-out-${stamp}.png`);
+  const scriptPath = path.join(process.cwd(), "scripts", "remove_bg.py");
+
+  try {
+    await fs.writeFile(inPath, inputBuffer);
+    await execFileAsync("python", [scriptPath, inPath, outPath], {
+      timeout: 45000,
+    });
+    const outBuffer = await fs.readFile(outPath);
+    return {
+      buffer: outBuffer,
+      ext: "png",
+      contentType: "image/png",
+    };
+  } catch (err) {
+    console.warn("Auto background removal skipped:", err);
+    return null;
+  } finally {
+    await fs.unlink(inPath).catch(() => {});
+    await fs.unlink(outPath).catch(() => {});
+  }
+}
 
 export async function POST(request: Request) {
   const auth = await requireAdminUser();
@@ -26,18 +63,30 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid storage bucket" }, { status: 400 });
   }
 
-  const ext = file.name.split(".").pop() || "jpg";
+  const origExt = (file.name.split(".").pop() || "jpg").toLowerCase();
+  const arrayBuffer = await file.arrayBuffer();
+  let uploadBuffer: Buffer = Buffer.from(arrayBuffer);
+  let finalExt = origExt;
+  let contentType = file.type || "application/octet-stream";
+
+  // Automatically remove background for product images so they render as 3D cutouts
+  if (bucket === "product-images" && file.type.startsWith("image/")) {
+    const cutout = await tryRemoveBackground(uploadBuffer, origExt);
+    if (cutout) {
+      uploadBuffer = cutout.buffer;
+      finalExt = cutout.ext;
+      contentType = cutout.contentType;
+    }
+  }
+
   const fileName = `${Date.now()}-${Math.random()
     .toString(36)
-    .slice(2, 8)}.${ext}`;
-
-  const arrayBuffer = await file.arrayBuffer();
-  const buffer = Buffer.from(arrayBuffer);
+    .slice(2, 8)}.${finalExt}`;
 
   const { error: uploadError } = await auth.adminClient.storage
     .from(bucket)
-    .upload(fileName, buffer, {
-      contentType: file.type || "application/octet-stream",
+    .upload(fileName, uploadBuffer, {
+      contentType,
       upsert: false,
     });
 

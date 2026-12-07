@@ -3,7 +3,6 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { Lock, Loader2, ArrowLeft } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useToast } from "@/components/ui/ToastProvider";
@@ -13,7 +12,6 @@ export function AdminLoginForm({
 }: {
   unauthorizedMessage?: string;
 }) {
-  const router = useRouter();
   const { showToast } = useToast();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -34,7 +32,7 @@ export function AdminLoginForm({
       }
 
       showToast("Signed in! Loading Owner Dashboard...");
-      router.refresh();
+      window.location.assign("/admin");
     } catch (err) {
       showToast(
         err instanceof Error ? err.message : "Invalid login credentials",
