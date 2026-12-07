@@ -97,7 +97,6 @@ export function StorefrontClient({ data }: { data: StorefrontData }) {
         isOpen={isCheckoutOpen}
         onClose={() => setIsCheckoutOpen(false)}
         business={data.settings.business}
-        payment={data.settings.payment}
       />
     </>
   );

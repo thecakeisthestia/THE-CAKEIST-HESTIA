@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import Image from "next/image";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -13,12 +12,10 @@ import {
   CheckCircle2,
   Truck,
   Store,
-  Wallet,
-  QrCode,
 } from "lucide-react";
 import { useCart } from "./CartContext";
 import { formatINR } from "@/lib/utils";
-import type { BusinessSettings, PaymentSettings } from "@/types/database";
+import type { BusinessSettings } from "@/types/database";
 import { useToast } from "@/components/ui/ToastProvider";
 
 const checkoutSchema = z
@@ -60,7 +57,6 @@ interface CheckoutModalProps {
   isOpen: boolean;
   onClose: () => void;
   business: BusinessSettings;
-  payment: PaymentSettings;
 }
 
 interface OrderSuccessData {
@@ -80,7 +76,6 @@ export function CheckoutModal({
   isOpen,
   onClose,
   business,
-  payment,
 }: CheckoutModalProps) {
   const { items, subtotal, clearCart } = useCart();
   const { showToast } = useToast();
@@ -113,7 +108,6 @@ export function CheckoutModal({
   });
 
   const fulfillmentType = watch("fulfillment_type");
-  const paymentMethod = watch("payment_method");
 
   const freeThreshold = Number(business.free_delivery_threshold || 0);
   const baseDelivery = Number(business.delivery_charge || 0);
@@ -445,76 +439,6 @@ export function CheckoutModal({
                       className="w-full px-4 py-2.5 rounded-2xl bg-white border border-[#F7C8D8] text-sm text-[#5C352A]"
                     />
                   </div>
-                </div>
-
-                {/* Payment Method */}
-                <div className="rounded-2xl bg-white p-4 border border-[#F7C8D8] space-y-3">
-                  <label className="block text-xs font-bold uppercase tracking-wider text-[#5C352A]/75">
-                    Payment Option
-                  </label>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <label
-                      className={`flex items-center gap-2.5 p-3 rounded-xl border cursor-pointer text-sm font-medium ${
-                        paymentMethod === "cod"
-                          ? "bg-[#FCE8EF] border-[#5C352A] text-[#5C352A]"
-                          : "border-[#F7C8D8] text-[#5C352A]/80"
-                      }`}
-                    >
-                      <input
-                        type="radio"
-                        value="cod"
-                        {...register("payment_method")}
-                        className="accent-[#5C352A]"
-                      />
-                      <Wallet className="w-4 h-4 text-[#D9A08C]" />
-                      <span>Cash on Delivery / Pickup</span>
-                    </label>
-
-                    <label
-                      className={`flex items-center gap-2.5 p-3 rounded-xl border cursor-pointer text-sm font-medium ${
-                        paymentMethod === "upi"
-                          ? "bg-[#FCE8EF] border-[#5C352A] text-[#5C352A]"
-                          : "border-[#F7C8D8] text-[#5C352A]/80"
-                      }`}
-                    >
-                      <input
-                        type="radio"
-                        value="upi"
-                        {...register("payment_method")}
-                        className="accent-[#5C352A]"
-                      />
-                      <QrCode className="w-4 h-4 text-[#D9A08C]" />
-                      <span>UPI Payment</span>
-                    </label>
-                  </div>
-
-                  {paymentMethod === "upi" && (
-                    <div className="p-3.5 rounded-xl bg-[#FFF7EB] border border-[#F7C8D8] space-y-2 text-xs text-[#5C352A]">
-                      <p>
-                        <strong>UPI ID:</strong> {payment.upi_id} (
-                        {payment.upi_name})
-                      </p>
-                      <p className="text-[#5C352A]/75">
-                        {payment.payment_instructions}
-                      </p>
-                      {payment.qr_code_url && (
-                        <div className="relative w-36 h-36 rounded-xl overflow-hidden border border-[#F7C8D8] bg-white">
-                          <Image
-                            src={payment.qr_code_url}
-                            alt="UPI QR Code"
-                            fill
-                            sizes="144px"
-                            className="object-contain p-1"
-                          />
-                        </div>
-                      )}
-                      <input
-                        {...register("payment_reference")}
-                        placeholder="Optional UPI Transaction / UTR Reference"
-                        className="w-full px-3 py-2 rounded-xl bg-white border border-[#F7C8D8] text-xs text-[#5C352A]"
-                      />
-                    </div>
-                  )}
                 </div>
 
                 {/* Order Summary */}
