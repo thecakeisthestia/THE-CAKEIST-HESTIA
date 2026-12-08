@@ -6,6 +6,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Heart, Award, Sparkles, MapPin } from "lucide-react";
 import type { AboutSettings, ContactSettings } from "@/types/database";
+import { buildGoogleMapsUrl } from "@/lib/utils";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -122,15 +123,24 @@ export function AboutSection({ about, contact }: AboutSectionProps) {
                   creams.
                 </p>
               </div>
-              <div className="rounded-2xl bg-white p-4 border border-[#F7C8D8]/80 shadow-sm">
+              <a
+                href={buildGoogleMapsUrl(
+                  contact.location ||
+                    "186, Marudhu Pandiyar Nagar, 7th Street, Road, Theppakulam, Chinna Anuppanadi, Madurai, Tamil Nadu 625020"
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-2xl bg-white p-4 border border-[#F7C8D8]/80 shadow-sm hover:bg-[#FCE8EF]/40 transition-colors block"
+              >
                 <MapPin className="w-5 h-5 text-[#D9A08C] mb-2" />
                 <h3 className="font-serif font-bold text-sm text-[#5C352A]">
-                  Madurai Local
+                  Madurai Local (Maps →)
                 </h3>
-                <p className="text-xs text-[#5C352A]/70 mt-1">
-                  {contact.location || "Madurai, Tamil Nadu, India."}
+                <p className="text-xs text-[#5C352A]/70 mt-1 line-clamp-2">
+                  {contact.location ||
+                    "186, Marudhu Pandiyar Nagar, 7th Street, Road, Theppakulam, Chinna Anuppanadi, Madurai, Tamil Nadu 625020"}
                 </p>
-              </div>
+              </a>
             </div>
           </div>
         </div>

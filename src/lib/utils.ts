@@ -62,7 +62,8 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsMap = {
   },
   contact: {
     brand_name: "The Cakeist Hestia",
-    location: "Madurai, Tamil Nadu, India",
+    location:
+      "186, Marudhu Pandiyar Nagar, 7th Street, Road, Theppakulam, Chinna Anuppanadi, Madurai, Tamil Nadu 625020",
     whatsapp_number: "9025658985",
     youtube_url: "https://www.youtube.com/@TheCakeistHestia",
     instagram_url: "https://www.instagram.com/",
@@ -85,6 +86,12 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsMap = {
     qr_code_url: "",
   },
 };
+
+export function buildGoogleMapsUrl(address: string): string {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+    address
+  )}`;
+}
 
 export function buildWhatsAppOrderUrl(params: {
   whatsappNumber: string;

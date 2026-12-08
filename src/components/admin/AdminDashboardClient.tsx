@@ -126,6 +126,7 @@ export function AdminDashboardClient({
   const [prodAvailable, setProdAvailable] = useState(true);
   const [prodFeatured, setProdFeatured] = useState(false);
   const [prodActive, setProdActive] = useState(true);
+  const [prodSortOrder, setProdSortOrder] = useState("1");
   const [savingProduct, setSavingProduct] = useState(false);
   const [uploading, setUploading] = useState(false);
 
@@ -305,6 +306,7 @@ export function AdminDashboardClient({
     setProdAvailable(true);
     setProdFeatured(false);
     setProdActive(true);
+    setProdSortOrder("1");
     setProductModalOpen(true);
   };
 
@@ -326,6 +328,7 @@ export function AdminDashboardClient({
     setProdAvailable(p.is_available);
     setProdFeatured(p.is_featured);
     setProdActive(p.is_active);
+    setProdSortOrder(String(p.sort_order ?? 1));
     setProductModalOpen(true);
   };
 
@@ -352,6 +355,7 @@ export function AdminDashboardClient({
         is_available: prodAvailable,
         is_featured: prodFeatured,
         is_active: prodActive,
+        sort_order: Number(prodSortOrder || 0),
       };
 
       const res = await fetch("/api/admin/products", {
@@ -1253,8 +1257,28 @@ export function AdminDashboardClient({
             {/* Contact & Social */}
             <div className="rounded-3xl bg-white p-6 border border-[#F7C8D8] space-y-4">
               <h3 className="font-serif text-xl font-bold">
-                Contact &amp; Social Links
+                Bakery Address (Google Maps) &amp; Social Links
               </h3>
+              <div>
+                <label className="block text-xs font-bold uppercase text-[#5C352A]/70 mb-1">
+                  Full Bakery Address (Opens Google Maps on tap)
+                </label>
+                <textarea
+                  rows={2}
+                  value={settings.contact.location}
+                  onChange={(e) =>
+                    setSettings({
+                      ...settings,
+                      contact: {
+                        ...settings.contact,
+                        location: e.target.value,
+                      },
+                    })
+                  }
+                  placeholder="186, Marudhu Pandiyar Nagar..."
+                  className="w-full px-4 py-2.5 rounded-2xl bg-[#FFF7EB] border border-[#F7C8D8] text-sm"
+                />
+              </div>
               <input
                 value={settings.contact.whatsapp_number}
                 onChange={(e) =>
@@ -1559,28 +1583,175 @@ export function AdminDashboardClient({
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <select
-                  value={prodCatId}
-                  onChange={(e) => setProdCatId(e.target.value)}
-                  className="px-4 py-2.5 rounded-2xl bg-white border border-[#F7C8D8] text-sm"
-                >
-                  <option value="">Select Category</option>
-                  {categories.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
-                <input
-                  required
-                  type="number"
-                  min={0}
-                  value={prodPrice}
-                  onChange={(e) => setProdPrice(e.target.value)}
-                  placeholder="Base Price (₹) *"
-                  className="px-4 py-2.5 rounded-2xl bg-white border border-[#F7C8D8] text-sm"
-                />
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-xs font-bold uppercase text-[#5C352A]/70 mb-1">
+                    Category
+                  </label>
+                  <select
+                    value={prodCatId}
+                    onChange={(e) => setProdCatId(e.target.value)}
+                    className="w-full px-4 py-2.5 rounded-2xl bg-white border border-[#F7C8D8] text-sm"
+                  >
+                    <option value="">Select Category</option>
+                    {categories.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold uppercase text-[#5C352A]/70 mb-1">
+                    Base Price (₹) *
+                  </label>
+                  <input
+                    required
+                    type="number"
+                    min={0}
+                    value={prodPrice}
+                    onChange={(e) => setProdPrice(e.target.value)}
+                    placeholder="Base Price (₹)"
+                    className="w-full px-4 py-2.5 rounded-2xl bg-white border border-[#F7C8D8] text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold uppercase text-[#5C352A]/70 mb-1">
+                    Display Order (1 = First)
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    value={prodSortOrder}
+                    onChange={(e) => setProdSortOrder(e.target.value)}
+                    placeholder="1"
+                    className="w-full px-4 py-2.5 rounded-2xl bg-white border border-[#F7C8D8] text-sm"
+                  />
+                </div>
+              </div>
+
+              {/* Sizes & Extra Rates */}
+              <div className="rounded-2xl bg-white p-3.5 border border-[#F7C8D8] space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-bold uppercase">
+                    Sizes &amp; Extra Price (₹)
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setProdSizes((prev) => [
+                        ...prev,
+                        { label: "", price_delta: 0 },
+                      ])
+                    }
+                    className="text-xs font-semibold text-[#D9A08C] hover:text-[#5C352A]"
+                  >
+                    + Add Size
+                  </button>
+                </div>
+                {prodSizes.map((sz, i) => (
+                  <div key={i} className="flex items-center gap-2">
+                    <input
+                      value={sz.label}
+                      onChange={(e) =>
+                        setProdSizes((prev) =>
+                          prev.map((item, idx) =>
+                            idx === i ? { ...item, label: e.target.value } : item
+                          )
+                        )
+                      }
+                      placeholder="e.g. 1 kg"
+                      className="flex-1 px-3 py-1.5 rounded-xl bg-[#FFF7EB] border border-[#F7C8D8] text-xs"
+                    />
+                    <input
+                      type="number"
+                      value={sz.price_delta}
+                      onChange={(e) =>
+                        setProdSizes((prev) =>
+                          prev.map((item, idx) =>
+                            idx === i
+                              ? { ...item, price_delta: Number(e.target.value) }
+                              : item
+                          )
+                        )
+                      }
+                      placeholder="+₹"
+                      className="w-24 px-3 py-1.5 rounded-xl bg-[#FFF7EB] border border-[#F7C8D8] text-xs"
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setProdSizes((prev) => prev.filter((_, idx) => idx !== i))
+                      }
+                      className="text-rose-600 p-1"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+
+              {/* Flavours & Extra Rates */}
+              <div className="rounded-2xl bg-white p-3.5 border border-[#F7C8D8] space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-bold uppercase">
+                    Flavours &amp; Extra Price (₹)
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setProdFlavours((prev) => [
+                        ...prev,
+                        { name: "", price_delta: 0 },
+                      ])
+                    }
+                    className="text-xs font-semibold text-[#D9A08C] hover:text-[#5C352A]"
+                  >
+                    + Add Flavour
+                  </button>
+                </div>
+                {prodFlavours.map((fl, i) => (
+                  <div key={i} className="flex items-center gap-2">
+                    <input
+                      value={fl.name}
+                      onChange={(e) =>
+                        setProdFlavours((prev) =>
+                          prev.map((item, idx) =>
+                            idx === i ? { ...item, name: e.target.value } : item
+                          )
+                        )
+                      }
+                      placeholder="e.g. Belgian Truffle"
+                      className="flex-1 px-3 py-1.5 rounded-xl bg-[#FFF7EB] border border-[#F7C8D8] text-xs"
+                    />
+                    <input
+                      type="number"
+                      value={fl.price_delta}
+                      onChange={(e) =>
+                        setProdFlavours((prev) =>
+                          prev.map((item, idx) =>
+                            idx === i
+                              ? { ...item, price_delta: Number(e.target.value) }
+                              : item
+                          )
+                        )
+                      }
+                      placeholder="+₹"
+                      className="w-24 px-3 py-1.5 rounded-xl bg-[#FFF7EB] border border-[#F7C8D8] text-xs"
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setProdFlavours((prev) =>
+                          prev.filter((_, idx) => idx !== i)
+                        )
+                      }
+                      className="text-rose-600 p-1"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                ))}
               </div>
 
               <textarea

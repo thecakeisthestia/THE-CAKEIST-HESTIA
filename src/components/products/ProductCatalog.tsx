@@ -2,8 +2,9 @@
 
 import React, { useMemo, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { motion } from "framer-motion";
-import { Search, ShoppingBag, Eye, Sparkles, SlidersHorizontal } from "lucide-react";
+import { Search, ShoppingBag, Eye, Sparkles, SlidersHorizontal, ArrowRight } from "lucide-react";
 import type { Category, Product } from "@/types/database";
 import { computeProductUnitPrice, formatINR } from "@/lib/utils";
 import { useCart } from "@/components/cart/CartContext";
@@ -13,6 +14,8 @@ interface ProductCatalogProps {
   products: Product[];
   categories: Category[];
   onSelectProduct: (product: Product) => void;
+  maxItems?: number;
+  showFullMenuLink?: boolean;
 }
 
 type SortOption = "featured" | "price-asc" | "price-desc" | "newest";
@@ -21,6 +24,8 @@ export function ProductCatalog({
   products,
   categories,
   onSelectProduct,
+  maxItems,
+  showFullMenuLink = false,
 }: ProductCatalogProps) {
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
@@ -62,6 +67,11 @@ export function ProductCatalog({
 
     return sorted;
   }, [products, selectedCategory, searchQuery, sortBy]);
+
+  const displayedProducts = useMemo(() => {
+    if (!maxItems) return filteredProducts;
+    return filteredProducts.slice(0, maxItems);
+  }, [filteredProducts, maxItems]);
 
   const handleQuickAdd = (product: Product) => {
     if (!product.is_available) {
@@ -293,7 +303,7 @@ export function ProductCatalog({
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
-            {filteredProducts.map((product, index) => (
+            {displayedProducts.map((product, index) => (
               <motion.article
                 key={product.id}
                 initial={{ opacity: 0, y: 26, scale: 0.97 }}
@@ -406,6 +416,18 @@ export function ProductCatalog({
                 </div>
               </motion.article>
             ))}
+          </div>
+        )}
+
+        {showFullMenuLink && (
+          <div className="mt-12 text-center">
+            <Link
+              href="/cakes"
+              className="inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-[#5C352A] text-[#FFF7EB] font-semibold text-sm shadow-lg shadow-[#5C352A]/15 hover:bg-[#482920] transition-all hover:scale-105"
+            >
+              <span>View All Cakes &amp; Full Menu ({products.length})</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
           </div>
         )}
       </div>

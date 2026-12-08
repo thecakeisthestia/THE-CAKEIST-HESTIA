@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Image from "next/image";
 import { MessageCircle, X } from "lucide-react";
 import type { ContactSettings } from "@/types/database";
+import { buildGoogleMapsUrl } from "@/lib/utils";
 
 function YoutubeIcon({ className }: { className?: string }) {
   return (
@@ -105,9 +106,19 @@ export function Footer({ contact }: { contact: ContactSettings }) {
             <h4 className="font-serif text-sm font-bold uppercase tracking-wider text-[#F7C8D8]">
               Connect With Us
             </h4>
-            <p className="text-sm text-[#FFF7EB]/80">
-              {contact.location || "Madurai, Tamil Nadu, India"}
-            </p>
+            <a
+              href={buildGoogleMapsUrl(
+                contact.location ||
+                  "186, Marudhu Pandiyar Nagar, 7th Street, Road, Theppakulam, Chinna Anuppanadi, Madurai, Tamil Nadu 625020"
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block text-sm text-[#FFF7EB]/80 hover:text-[#F7C8D8] transition-colors leading-relaxed"
+            >
+              📍{" "}
+              {contact.location ||
+                "186, Marudhu Pandiyar Nagar, 7th Street, Road, Theppakulam, Chinna Anuppanadi, Madurai, Tamil Nadu 625020"}
+            </a>
             <p className="text-sm text-[#FFF7EB]/80">
               WhatsApp: +91 {contact.whatsapp_number || "9025658985"}
             </p>

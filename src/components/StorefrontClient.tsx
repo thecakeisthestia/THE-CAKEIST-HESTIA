@@ -62,6 +62,8 @@ export function StorefrontClient({ data }: { data: StorefrontData }) {
           products={data.products}
           categories={data.categories}
           onSelectProduct={setSelectedProduct}
+          maxItems={5}
+          showFullMenuLink
         />
 
         <CustomCakeBuilder />

@@ -30,6 +30,7 @@ function InstagramIcon({ className }: { className?: string }) {
   );
 }
 import type { ContactSettings } from "@/types/database";
+import { buildGoogleMapsUrl } from "@/lib/utils";
 import { useToast } from "@/components/ui/ToastProvider";
 
 const contactSchema = z.object({
@@ -102,17 +103,26 @@ export function ContactSection({ contact }: { contact: ContactSettings }) {
             </div>
 
             <div className="space-y-4">
-              <div className="flex items-start gap-4 p-4 rounded-2xl bg-white border border-[#F7C8D8]">
-                <MapPin className="w-5 h-5 text-[#D9A08C] shrink-0 mt-0.5" />
+              <a
+                href={buildGoogleMapsUrl(
+                  contact.location ||
+                    "186, Marudhu Pandiyar Nagar, 7th Street, Road, Theppakulam, Chinna Anuppanadi, Madurai, Tamil Nadu 625020"
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-start gap-4 p-4 rounded-2xl bg-white border border-[#F7C8D8] hover:bg-[#FCE8EF]/50 transition-colors group"
+              >
+                <MapPin className="w-5 h-5 text-[#D9A08C] shrink-0 mt-0.5 group-hover:scale-110 transition-transform" />
                 <div>
-                  <h3 className="font-serif font-bold text-sm text-[#5C352A]">
-                    Location
+                  <h3 className="font-serif font-bold text-sm text-[#5C352A] flex items-center gap-2">
+                    <span>Location (Tap for Google Maps)</span>
                   </h3>
-                  <p className="text-sm text-[#5C352A]/75">
-                    {contact.location || "Madurai, Tamil Nadu, India"}
+                  <p className="text-sm text-[#5C352A]/75 leading-relaxed">
+                    {contact.location ||
+                      "186, Marudhu Pandiyar Nagar, 7th Street, Road, Theppakulam, Chinna Anuppanadi, Madurai, Tamil Nadu 625020"}
                   </p>
                 </div>
-              </div>
+              </a>
 
               <a
                 href={`https://wa.me/${waNumber}`}
