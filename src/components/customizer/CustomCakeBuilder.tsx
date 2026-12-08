@@ -264,7 +264,7 @@ export function CustomCakeBuilder() {
   return (
     <section
       id="customise"
-      className="py-20 sm:py-24 bg-gradient-to-b from-[#FFE8F0] via-[#FFD6E5]/70 to-[#FFE8F0]"
+      className="py-20 sm:py-24 bg-gradient-to-b from-[#FFF7EB] via-[#FCE8EF]/45 to-[#FFF7EB]"
     >
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}

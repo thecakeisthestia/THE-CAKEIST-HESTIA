@@ -84,7 +84,7 @@ export function ContactSection({ contact }: { contact: ContactSettings }) {
   };
 
   return (
-    <section id="contact" className="py-20 sm:py-24 bg-[#FFE8F0]">
+    <section id="contact" className="py-20 sm:py-24 bg-[#FFF7EB]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           {/* Contact Info */}

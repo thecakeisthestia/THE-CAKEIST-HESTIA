@@ -24,7 +24,7 @@ export function HeroSection({ hero, onOrderNow }: HeroSectionProps) {
   return (
     <section
       id="home"
-      className="relative min-h-[92vh] sm:min-h-screen flex items-center overflow-hidden bg-[#FFE8F0]"
+      className="relative min-h-[92vh] sm:min-h-screen flex items-center overflow-hidden bg-[#FFF7EB]"
     >
       {/* Full-Screen Local Baking Video Background (Zero-Lag GPU Composited) */}
       <div className="absolute inset-0 z-0 pointer-events-none">
@@ -39,14 +39,14 @@ export function HeroSection({ hero, onOrderNow }: HeroSectionProps) {
           <source src="/videos/hero-baking.mp4" type="video/mp4" />
         </video>
 
-        {/* Soft Editorial Baby Pink Readability Gradient */}
+        {/* Soft Editorial Cream Readability Gradient */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#FFE8F0]/92 via-[#FFE8F0]/58 to-[#FFE8F0]/18"
+          className="absolute inset-0 bg-gradient-to-r from-[#FFF7EB]/92 via-[#FFF7EB]/58 to-[#FFF7EB]/18"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#FFE8F0] via-transparent to-[#FFE8F0]/55"
+          className="absolute inset-0 bg-gradient-to-t from-[#FFF7EB] via-transparent to-[#FFF7EB]/55"
         />
       </div>
 

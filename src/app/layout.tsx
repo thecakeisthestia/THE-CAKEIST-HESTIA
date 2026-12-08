@@ -84,7 +84,7 @@ export default function RootLayout({
     >
       <body
         suppressHydrationWarning
-        className="min-h-full flex flex-col bg-[#FFE8F0] text-[#5C352A] selection:bg-[#F7C8D8] selection:text-[#5C352A]"
+        className="min-h-full flex flex-col bg-[#FFF7EB] text-[#5C352A] selection:bg-[#F7C8D8] selection:text-[#5C352A]"
       >
         <ToastProvider>
           <CartProvider>{children}</CartProvider>
