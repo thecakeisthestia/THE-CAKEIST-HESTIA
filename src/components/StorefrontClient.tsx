@@ -73,7 +73,11 @@ export function StorefrontClient({ data }: { data: StorefrontData }) {
           contact={data.settings.contact}
         />
 
-        <GallerySection items={data.gallery} />
+        <GallerySection
+          items={data.gallery}
+          maxItems={8}
+          showFullGalleryLink
+        />
 
         <ReviewsSection reviews={data.reviews} />
 

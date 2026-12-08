@@ -45,6 +45,37 @@ async function tryRemoveBackground(
   }
 }
 
+async function tryConvertVideoToWebm(
+  inputBuffer: Buffer,
+  originalExt: string
+): Promise<{ buffer: Buffer; ext: string; contentType: string } | null> {
+  const tmpDir = os.tmpdir();
+  const stamp = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const inPath = path.join(tmpDir, `vid-in-${stamp}.${originalExt}`);
+  const outPath = path.join(tmpDir, `vid-out-${stamp}.webm`);
+  const scriptPath = path.join(process.cwd(), "scripts", "convert_video.py");
+
+  try {
+    await fs.writeFile(inPath, inputBuffer);
+    await execFileAsync("python", [scriptPath, inPath, outPath], {
+      timeout: 90000,
+    });
+    const outBuffer = await fs.readFile(outPath);
+    if (outBuffer.length === 0) return null;
+    return {
+      buffer: outBuffer,
+      ext: "webm",
+      contentType: "video/webm",
+    };
+  } catch (err) {
+    console.warn("Auto video conversion skipped:", err);
+    return null;
+  } finally {
+    await fs.unlink(inPath).catch(() => {});
+    await fs.unlink(outPath).catch(() => {});
+  }
+}
+
 export async function POST(request: Request) {
   const auth = await requireAdminUser();
   if (!auth.ok) {
@@ -76,6 +107,16 @@ export async function POST(request: Request) {
       uploadBuffer = cutout.buffer;
       finalExt = cutout.ext;
       contentType = cutout.contentType;
+    }
+  }
+
+  // Automatically convert uploaded gallery videos to web-optimized VP8 WebM
+  if (bucket === "gallery-media" && file.type.startsWith("video/")) {
+    const converted = await tryConvertVideoToWebm(uploadBuffer, origExt);
+    if (converted) {
+      uploadBuffer = converted.buffer;
+      finalExt = converted.ext;
+      contentType = converted.contentType;
     }
   }
 

@@ -38,6 +38,40 @@ export async function POST(request: Request) {
   return NextResponse.json({ item: data });
 }
 
+export async function PATCH(request: Request) {
+  const auth = await requireAdminUser();
+  if (!auth.ok) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status });
+  }
+
+  const body = await request.json();
+  const id = String(body.id || "");
+  if (!id) {
+    return NextResponse.json(
+      { error: "Gallery item ID is required" },
+      { status: 400 }
+    );
+  }
+
+  const updates: Record<string, unknown> = {};
+  if ("caption" in body) updates.caption = String(body.caption || "");
+  if ("category" in body) updates.category = String(body.category || "Custom Cakes");
+  if ("sort_order" in body) updates.sort_order = Number(body.sort_order || 0);
+
+  const { data, error } = await auth.adminClient
+    .from("gallery")
+    .update(updates)
+    .eq("id", id)
+    .select("*")
+    .single();
+
+  if (error) {
+    return NextResponse.json({ error: error.message }, { status: 400 });
+  }
+
+  return NextResponse.json({ item: data });
+}
+
 export async function DELETE(request: Request) {
   const auth = await requireAdminUser();
   if (!auth.ok) {

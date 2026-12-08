@@ -2,8 +2,9 @@
 
 import React, { useMemo, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { X, Play, Camera } from "lucide-react";
+import { X, Play, Camera, ArrowRight } from "lucide-react";
 import type { GalleryItem } from "@/types/database";
 
 const GALLERY_CATEGORIES = [
@@ -16,7 +17,17 @@ const GALLERY_CATEGORIES = [
   "Cake Decoration Videos",
 ];
 
-export function GallerySection({ items }: { items: GalleryItem[] }) {
+interface GallerySectionProps {
+  items: GalleryItem[];
+  maxItems?: number;
+  showFullGalleryLink?: boolean;
+}
+
+export function GallerySection({
+  items,
+  maxItems,
+  showFullGalleryLink = false,
+}: GallerySectionProps) {
   const [activeCategory, setActiveCategory] = useState("All");
   const [lightboxItem, setLightboxItem] = useState<GalleryItem | null>(null);
 
@@ -26,6 +37,11 @@ export function GallerySection({ items }: { items: GalleryItem[] }) {
       (i) => i.category.toLowerCase() === activeCategory.toLowerCase()
     );
   }, [items, activeCategory]);
+
+  const displayed = useMemo(() => {
+    if (!maxItems) return filtered;
+    return filtered.slice(0, maxItems);
+  }, [filtered, maxItems]);
 
   return (
     <section id="gallery" className="py-20 sm:py-24 bg-[#FFF7EB]">
@@ -62,7 +78,7 @@ export function GallerySection({ items }: { items: GalleryItem[] }) {
         </div>
 
         {/* Grid */}
-        {filtered.length === 0 ? (
+        {displayed.length === 0 ? (
           <div className="rounded-3xl bg-[#FCE8EF]/55 border border-[#F7C8D8] p-12 text-center">
             <Camera className="w-10 h-10 text-[#D9A08C] mx-auto mb-3" />
             <p className="font-serif text-xl font-semibold text-[#5C352A]">
@@ -75,7 +91,7 @@ export function GallerySection({ items }: { items: GalleryItem[] }) {
           </div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
-            {filtered.map((item) => (
+            {displayed.map((item) => (
               <motion.button
                 key={item.id}
                 type="button"
@@ -113,6 +129,20 @@ export function GallerySection({ items }: { items: GalleryItem[] }) {
                 </div>
               </motion.button>
             ))}
+          </div>
+        )}
+
+        {showFullGalleryLink && (
+          <div className="mt-10 text-center">
+            <Link
+              href="/gallery"
+              className="inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-[#5C352A] text-[#FFF7EB] font-semibold text-sm shadow-lg shadow-[#5C352A]/15 hover:bg-[#482920] transition-all hover:scale-105"
+            >
+              <span>
+                View All Photos &amp; Videos ({items.length})
+              </span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
           </div>
         )}
       </div>

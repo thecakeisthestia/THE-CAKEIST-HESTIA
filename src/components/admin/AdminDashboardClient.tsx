@@ -137,7 +137,12 @@ export function AdminDashboardClient({
   const [galCaption, setGalCaption] = useState("");
   const [galCategory, setGalCategory] = useState(GALLERY_CATEGORIES[0]);
   const [galMediaType, setGalMediaType] = useState<"image" | "video">("image");
+  const [galSortOrder, setGalSortOrder] = useState("1");
   const [galUrl, setGalUrl] = useState("");
+  const [editingGalId, setEditingGalId] = useState<string | null>(null);
+  const [editGalCaption, setEditGalCaption] = useState("");
+  const [editGalCategory, setEditGalCategory] = useState(GALLERY_CATEGORIES[0]);
+  const [editGalSortOrder, setEditGalSortOrder] = useState("1");
 
   // Settings saving
   const [savingSettings, setSavingSettings] = useState(false);
@@ -445,6 +450,7 @@ export function AdminDashboardClient({
         media_type: galMediaType,
         caption: galCaption.trim(),
         category: galCategory,
+        sort_order: Number(galSortOrder || 0),
       }),
     });
     const data = await res.json();
@@ -452,9 +458,31 @@ export function AdminDashboardClient({
       setGallery((prev) => [data.item, ...prev]);
       setGalUrl("");
       setGalCaption("");
+      setGalSortOrder("1");
       showToast("Added to gallery!");
     } else {
       showToast(data.error || "Failed to add gallery item", "error");
+    }
+  };
+
+  const handleUpdateGalleryItem = async (id: string) => {
+    const res = await fetch("/api/admin/gallery", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        id,
+        caption: editGalCaption.trim(),
+        category: editGalCategory,
+        sort_order: Number(editGalSortOrder || 0),
+      }),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      setGallery((prev) => prev.map((g) => (g.id === id ? data.item : g)));
+      setEditingGalId(null);
+      showToast("Gallery item updated!");
+    } else {
+      showToast(data.error || "Could not update gallery item", "error");
     }
   };
 
@@ -988,40 +1016,77 @@ export function AdminDashboardClient({
               <h3 className="font-serif text-xl font-bold">
                 Add Photo or Decoration Video to Gallery
               </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <select
-                  value={galCategory}
-                  onChange={(e) => setGalCategory(e.target.value)}
-                  className="px-4 py-2.5 rounded-2xl bg-[#FFF7EB] border border-[#F7C8D8] text-sm"
-                >
-                  {GALLERY_CATEGORIES.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
-                <select
-                  value={galMediaType}
-                  onChange={(e) =>
-                    setGalMediaType(e.target.value as "image" | "video")
-                  }
-                  className="px-4 py-2.5 rounded-2xl bg-[#FFF7EB] border border-[#F7C8D8] text-sm"
-                >
-                  <option value="image">Image</option>
-                  <option value="video">Video</option>
-                </select>
-                <input
-                  value={galCaption}
-                  onChange={(e) => setGalCaption(e.target.value)}
-                  placeholder="Caption..."
-                  className="px-4 py-2.5 rounded-2xl bg-[#FFF7EB] border border-[#F7C8D8] text-sm"
-                />
+              <p className="text-xs text-[#5C352A]/70">
+                Videos are automatically converted to web-optimized{" "}
+                <strong>.webm</strong> for fast, lag-free playback. Lower
+                Display Order (1, 2, 3...) appears first on the homepage!
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                <div>
+                  <label className="block text-[11px] font-bold uppercase text-[#5C352A]/65 mb-1">
+                    Category
+                  </label>
+                  <select
+                    value={galCategory}
+                    onChange={(e) => setGalCategory(e.target.value)}
+                    className="w-full px-4 py-2.5 rounded-2xl bg-[#FFF7EB] border border-[#F7C8D8] text-sm"
+                  >
+                    {GALLERY_CATEGORIES.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold uppercase text-[#5C352A]/65 mb-1">
+                    Media Type
+                  </label>
+                  <select
+                    value={galMediaType}
+                    onChange={(e) =>
+                      setGalMediaType(e.target.value as "image" | "video")
+                    }
+                    className="w-full px-4 py-2.5 rounded-2xl bg-[#FFF7EB] border border-[#F7C8D8] text-sm"
+                  >
+                    <option value="image">Image</option>
+                    <option value="video">Video (Auto WebM)</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold uppercase text-[#5C352A]/65 mb-1">
+                    Display Order
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    value={galSortOrder}
+                    onChange={(e) => setGalSortOrder(e.target.value)}
+                    placeholder="1"
+                    className="w-full px-4 py-2.5 rounded-2xl bg-[#FFF7EB] border border-[#F7C8D8] text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold uppercase text-[#5C352A]/65 mb-1">
+                    Caption
+                  </label>
+                  <input
+                    value={galCaption}
+                    onChange={(e) => setGalCaption(e.target.value)}
+                    placeholder="Caption..."
+                    className="w-full px-4 py-2.5 rounded-2xl bg-[#FFF7EB] border border-[#F7C8D8] text-sm"
+                  />
+                </div>
               </div>
 
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                 <label className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#FCE8EF] text-sm font-semibold cursor-pointer">
                   <Upload className="w-4 h-4" />
-                  <span>{uploading ? "Uploading..." : "Upload File"}</span>
+                  <span>
+                    {uploading
+                      ? "Uploading & Converting..."
+                      : "Upload Photo / Video"}
+                  </span>
                   <input
                     type="file"
                     accept="image/*,video/*"
@@ -1029,9 +1094,19 @@ export function AdminDashboardClient({
                     onChange={async (e) => {
                       const f = e.target.files?.[0];
                       if (!f) return;
+                      if (f.type.startsWith("video/")) {
+                        setGalMediaType("video");
+                        setGalCategory("Cake Decoration Videos");
+                      } else {
+                        setGalMediaType("image");
+                      }
                       const url = await uploadFile(f, "gallery-media");
                       setGalUrl(url);
-                      showToast("Media uploaded!");
+                      showToast(
+                        f.type.startsWith("video/")
+                          ? "Video converted to WebM & uploaded!"
+                          : "Photo uploaded!"
+                      );
                     }}
                   />
                 </label>
@@ -1073,22 +1148,87 @@ export function AdminDashboardClient({
                       />
                     )}
                   </div>
-                  <div className="p-3 flex items-center justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="text-xs font-semibold truncate">
-                        {item.caption || item.category}
-                      </p>
-                      <p className="text-[11px] text-[#5C352A]/60">
-                        {item.category}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteGallery(item.id)}
-                      className="text-rose-600 p-1"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                  <div className="p-3 space-y-2">
+                    {editingGalId === item.id ? (
+                      <div className="space-y-2">
+                        <input
+                          value={editGalCaption}
+                          onChange={(e) => setEditGalCaption(e.target.value)}
+                          placeholder="Caption..."
+                          className="w-full px-2.5 py-1.5 rounded-xl bg-[#FFF7EB] border border-[#F7C8D8] text-xs"
+                        />
+                        <div className="flex gap-1.5">
+                          <select
+                            value={editGalCategory}
+                            onChange={(e) => setEditGalCategory(e.target.value)}
+                            className="flex-1 px-2 py-1 rounded-xl bg-[#FFF7EB] border border-[#F7C8D8] text-[11px]"
+                          >
+                            {GALLERY_CATEGORIES.map((c) => (
+                              <option key={c} value={c}>
+                                {c}
+                              </option>
+                            ))}
+                          </select>
+                          <input
+                            type="number"
+                            value={editGalSortOrder}
+                            onChange={(e) => setEditGalSortOrder(e.target.value)}
+                            className="w-14 px-2 py-1 rounded-xl bg-[#FFF7EB] border border-[#F7C8D8] text-[11px]"
+                            title="Display Order"
+                          />
+                        </div>
+                        <div className="flex justify-end gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setEditingGalId(null)}
+                            className="text-xs text-[#5C352A]/70"
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleUpdateGalleryItem(item.id)}
+                            className="px-3 py-1 rounded-full bg-[#5C352A] text-white text-xs font-semibold"
+                          >
+                            Save
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-xs font-semibold truncate">
+                            {item.caption || item.category}
+                          </p>
+                          <p className="text-[11px] text-[#5C352A]/60">
+                            {item.category} • #{item.sort_order}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingGalId(item.id);
+                              setEditGalCaption(item.caption || "");
+                              setEditGalCategory(item.category);
+                              setEditGalSortOrder(String(item.sort_order ?? 0));
+                            }}
+                            className="text-[#D9A08C] hover:text-[#5C352A] p-1"
+                            title="Edit item"
+                          >
+                            <Edit3 className="w-4 h-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteGallery(item.id)}
+                            className="text-rose-600 p-1"
+                            title="Delete item"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
               ))}
