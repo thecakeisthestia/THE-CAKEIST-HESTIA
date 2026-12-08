@@ -110,7 +110,7 @@ export function ProductCatalog({
   return (
     <section
       id="cakes"
-      className="py-20 sm:py-24 bg-gradient-to-b from-[#FFF7EB] via-[#FFE8F0]/45 to-[#FFF7EB] relative"
+      className="py-20 sm:py-24 bg-gradient-to-b from-[#FFE8F0] via-[#FFDCE8]/65 to-[#FFE8F0] relative"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}

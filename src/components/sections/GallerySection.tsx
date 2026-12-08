@@ -44,7 +44,7 @@ export function GallerySection({
   }, [filtered, maxItems]);
 
   return (
-    <section id="gallery" className="py-20 sm:py-24 bg-[#FFF7EB]">
+    <section id="gallery" className="py-20 sm:py-24 bg-[#FFE8F0]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-10">
           <p className="font-script text-3xl text-[#D9A08C] mb-1">

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import {
@@ -28,14 +28,20 @@ const TIME_SLOTS = [
 
 export function CustomCakeBuilder() {
   const { showToast } = useToast();
-  const minDate = new Date().toISOString().split("T")[0];
+  const [minDate, setMinDate] = useState("");
 
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
   const [fulfillmentType, setFulfillmentType] = useState<"delivery" | "pickup">("delivery");
   const [deliveryAddress, setDeliveryAddress] = useState("");
   const [deliveryArea, setDeliveryArea] = useState("");
-  const [deliveryDate, setDeliveryDate] = useState(minDate);
+  const [deliveryDate, setDeliveryDate] = useState("");
+
+  useEffect(() => {
+    const today = new Date().toISOString().split("T")[0];
+    setMinDate(today);
+    setDeliveryDate((prev) => prev || today);
+  }, []);
   const [deliveryTime, setDeliveryTime] = useState(TIME_SLOTS[1]);
   const [cakeWeight, setCakeWeight] = useState("1 kg");
   const [flavour, setFlavour] = useState("Belgian Chocolate");
@@ -258,7 +264,7 @@ export function CustomCakeBuilder() {
   return (
     <section
       id="customise"
-      className="py-20 sm:py-24 bg-gradient-to-b from-[#FFF7EB] via-[#FFD6E5]/35 to-[#FFF7EB]"
+      className="py-20 sm:py-24 bg-gradient-to-b from-[#FFE8F0] via-[#FFD6E5]/70 to-[#FFE8F0]"
     >
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}

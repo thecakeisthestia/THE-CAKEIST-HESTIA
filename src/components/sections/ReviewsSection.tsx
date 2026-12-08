@@ -71,7 +71,7 @@ export function ReviewsSection({ reviews }: { reviews: Review[] }) {
   return (
     <section
       id="reviews"
-      className="py-20 sm:py-24 bg-gradient-to-b from-[#FCE8EF]/60 to-[#FFF7EB]"
+      className="py-20 sm:py-24 bg-gradient-to-b from-[#FFDCE8]/70 to-[#FFE8F0]"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-12">

@@ -45,7 +45,7 @@ export function AboutSection({ about, contact }: AboutSectionProps) {
     <section
       ref={sectionRef}
       id="about"
-      className="py-20 sm:py-28 bg-gradient-to-b from-[#FCE8EF]/65 via-[#FFF7EB] to-[#FFF7EB] relative overflow-hidden"
+      className="py-20 sm:py-28 bg-gradient-to-b from-[#FFE8F0] via-[#FFDCE8]/75 to-[#FFE8F0] relative overflow-hidden"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">

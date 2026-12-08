@@ -79,9 +79,13 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${playfair.variable} ${jakarta.variable} ${greatVibes.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[#FFF7EB] text-[#5C352A] selection:bg-[#F7C8D8] selection:text-[#5C352A]">
+      <body
+        suppressHydrationWarning
+        className="min-h-full flex flex-col bg-[#FFE8F0] text-[#5C352A] selection:bg-[#F7C8D8] selection:text-[#5C352A]"
+      >
         <ToastProvider>
           <CartProvider>{children}</CartProvider>
         </ToastProvider>
