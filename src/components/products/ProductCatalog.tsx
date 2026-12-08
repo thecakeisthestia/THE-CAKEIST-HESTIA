@@ -98,7 +98,10 @@ export function ProductCatalog({
   };
 
   return (
-    <section id="cakes" className="py-20 sm:py-24 bg-[#FFF7EB] relative">
+    <section
+      id="cakes"
+      className="py-20 sm:py-24 bg-gradient-to-b from-[#FFF7EB] via-[#FFE8F0]/45 to-[#FFF7EB] relative"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <motion.div
@@ -119,6 +122,101 @@ export function ProductCatalog({
             ingredients, rich Belgian chocolate, and delicate buttercream.
           </p>
         </motion.div>
+
+        {/* MADE TO CELEBRATE — 3D Hover-Tilt Baby Pink Category Cards */}
+        {categories.length > 0 && (
+          <div className="mb-14">
+            <div className="flex items-center justify-between mb-6">
+              <h3 className="font-serif text-xl sm:text-2xl font-bold tracking-wide text-[#5C352A] uppercase">
+                Made to Celebrate!
+              </h3>
+              <button
+                type="button"
+                onClick={() => setSelectedCategory("all")}
+                className="text-xs font-semibold text-[#D9A08C] hover:text-[#5C352A] transition-colors"
+              >
+                View All →
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-5 sm:gap-6">
+              {categories.slice(0, 5).map((cat, idx) => {
+                const catProduct = products.find(
+                  (p) => p.category_id === cat.id && p.images?.[0]
+                );
+                const fallbackProduct = products[idx % Math.max(1, products.length)];
+                const previewImg =
+                  cat.image_url ||
+                  catProduct?.images?.[0] ||
+                  fallbackProduct?.images?.[0] ||
+                  "/images/logo.png";
+                const isSelected = selectedCategory === cat.id;
+
+                const tileBgPalette = [
+                  "bg-[#FFD6E5]",
+                  "bg-[#FCE8EF]",
+                  "bg-[#F7C8D8]",
+                  "bg-[#FFE3EE]",
+                  "bg-[#FAD2E1]",
+                ];
+                const tileBg = tileBgPalette[idx % tileBgPalette.length];
+
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() =>
+                      setSelectedCategory(isSelected ? "all" : cat.id)
+                    }
+                    className="group flex flex-col items-center text-center focus:outline-none pt-4"
+                  >
+                    {/* 3D Perspective Stage */}
+                    <div
+                      style={{ perspective: "750px" }}
+                      className="relative w-full aspect-square flex items-center justify-center"
+                    >
+                      {/* Tilting Baby-Pink Platform */}
+                      <div
+                        className={`absolute inset-2 rounded-3xl ${tileBg} transition-all duration-500 ease-out origin-bottom shadow-sm ${
+                          isSelected
+                            ? "bg-[#F7C8D8] ring-2 ring-[#5C352A] [transform:rotateX(52deg)_scale(0.95)] shadow-lg shadow-[#F7C8D8]/60"
+                            : "group-hover:bg-[#F7C8D8] group-hover:[transform:rotateX(52deg)_scale(0.95)] group-hover:shadow-lg group-hover:shadow-[#F7C8D8]/60"
+                        }`}
+                      />
+
+                      {/* Floating 3D Cutout Cake Pop-Out */}
+                      <div
+                        className={`relative z-10 w-[84%] h-[84%] transition-all duration-500 ease-out ${
+                          isSelected
+                            ? "-translate-y-4 scale-112"
+                            : "group-hover:-translate-y-4 group-hover:scale-112"
+                        }`}
+                      >
+                        <Image
+                          src={previewImg}
+                          alt={cat.name}
+                          fill
+                          sizes="(max-width: 640px) 45vw, 20vw"
+                          className="object-contain pointer-events-none"
+                        />
+                      </div>
+                    </div>
+
+                    <span
+                      className={`mt-2 font-serif text-sm sm:text-base font-semibold transition-colors ${
+                        isSelected
+                          ? "text-[#5C352A] underline decoration-[#D9A08C] decoration-2 underline-offset-4"
+                          : "text-[#5C352A]/85 group-hover:text-[#5C352A]"
+                      }`}
+                    >
+                      {cat.name}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         {/* Search & Sort Controls */}
         <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 mb-7">
