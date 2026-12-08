@@ -21,6 +21,7 @@ import {
   X,
   ExternalLink,
   Loader2,
+  Mail,
 } from "lucide-react";
 import type {
   Category,
@@ -36,6 +37,16 @@ import { createClient } from "@/lib/supabase/client";
 import { formatINR, slugify } from "@/lib/utils";
 import { useToast } from "@/components/ui/ToastProvider";
 
+interface ContactInquiry {
+  id: string;
+  name: string;
+  phone: string;
+  email: string | null;
+  message: string;
+  is_resolved: boolean;
+  created_at: string;
+}
+
 interface AdminDashboardClientProps {
   adminEmail: string;
   initialCategories: Category[];
@@ -43,6 +54,7 @@ interface AdminDashboardClientProps {
   initialOrders: Order[];
   initialGallery: GalleryItem[];
   initialReviews: Review[];
+  initialInquiries: ContactInquiry[];
   initialSettings: SiteSettingsMap;
 }
 
@@ -52,6 +64,7 @@ type AdminTab =
   | "products"
   | "gallery"
   | "reviews"
+  | "inquiries"
   | "settings";
 
 const ORDER_STATUSES: OrderStatus[] = [
@@ -87,6 +100,7 @@ export function AdminDashboardClient({
   initialOrders,
   initialGallery,
   initialReviews,
+  initialInquiries,
   initialSettings,
 }: AdminDashboardClientProps) {
   const router = useRouter();
@@ -98,6 +112,7 @@ export function AdminDashboardClient({
   const [orders, setOrders] = useState<Order[]>(initialOrders);
   const [gallery, setGallery] = useState<GalleryItem[]>(initialGallery);
   const [reviews, setReviews] = useState<Review[]>(initialReviews);
+  const [inquiries, setInquiries] = useState<ContactInquiry[]>(initialInquiries);
   const [settings, setSettings] = useState<SiteSettingsMap>(initialSettings);
 
   // Order detail modal state
@@ -523,6 +538,32 @@ export function AdminDashboardClient({
   };
 
   // ============================================================================
+  // INQUIRY HANDLERS
+  // ============================================================================
+  const handleToggleInquiry = async (id: string, is_resolved: boolean) => {
+    const res = await fetch("/api/admin/inquiries", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, is_resolved }),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      setInquiries((prev) =>
+        prev.map((inq) => (inq.id === id ? data.inquiry : inq))
+      );
+    }
+  };
+
+  const handleDeleteInquiry = async (id: string) => {
+    const res = await fetch(`/api/admin/inquiries?id=${id}`, {
+      method: "DELETE",
+    });
+    if (res.ok) {
+      setInquiries((prev) => prev.filter((inq) => inq.id !== id));
+    }
+  };
+
+  // ============================================================================
   // SETTINGS HANDLER
   // ============================================================================
   const saveSettingSection = async <K extends keyof SiteSettingsMap>(
@@ -575,6 +616,11 @@ export function AdminDashboardClient({
         id: "reviews",
         label: "Reviews",
         icon: <Star className="w-4 h-4" />,
+      },
+      {
+        id: "inquiries",
+        label: `Inquiries (${inquiries.length})`,
+        icon: <Mail className="w-4 h-4" />,
       },
       {
         id: "settings",
@@ -1298,6 +1344,90 @@ export function AdminDashboardClient({
           </div>
         )}
 
+        {/* ================= INQUIRIES TAB ================= */}
+        {activeTab === "inquiries" && (
+          <div className="space-y-4">
+            <h2 className="font-serif text-2xl font-bold">
+              Custom Cake Inquiries ({inquiries.length})
+            </h2>
+            {inquiries.length === 0 ? (
+              <div className="rounded-3xl bg-white p-8 border border-[#F7C8D8] text-center text-sm text-[#5C352A]/65">
+                No customer inquiries yet. Messages sent from the Contact form
+                will appear here.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {inquiries.map((inq) => {
+                  const cleanPhone = inq.phone.replace(/\D/g, "");
+                  const waPhone = cleanPhone.startsWith("91")
+                    ? cleanPhone
+                    : `91${cleanPhone}`;
+                  return (
+                    <div
+                      key={inq.id}
+                      className="rounded-2xl bg-white p-5 border border-[#F7C8D8] flex flex-col justify-between gap-3"
+                    >
+                      <div className="space-y-1.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="font-serif font-bold text-base">
+                            {inq.name}
+                          </p>
+                          <span
+                            className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                              inq.is_resolved
+                                ? "bg-emerald-100 text-emerald-800"
+                                : "bg-amber-100 text-amber-800"
+                            }`}
+                          >
+                            {inq.is_resolved ? "Resolved" : "New"}
+                          </span>
+                        </div>
+                        <p className="text-xs text-[#5C352A]/70">
+                          Phone: {inq.phone}
+                          {inq.email ? ` • ${inq.email}` : ""}
+                        </p>
+                        <p className="text-sm text-[#5C352A]/90 bg-[#FFF7EB] p-3 rounded-xl border border-[#FCE8EF]">
+                          {inq.message}
+                        </p>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#FCE8EF]">
+                        <a
+                          href={`https://wa.me/${waPhone}?text=${encodeURIComponent(
+                            `Hello ${inq.name}! Thank you for contacting The Cakeist Hestia regarding: "${inq.message}"`
+                          )}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-semibold"
+                        >
+                          <MessageCircle className="w-3.5 h-3.5" /> WhatsApp
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleToggleInquiry(inq.id, !inq.is_resolved)
+                          }
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#FCE8EF] text-[#5C352A] text-xs font-semibold"
+                        >
+                          <Check className="w-3.5 h-3.5" />
+                          {inq.is_resolved ? "Reopen" : "Mark Resolved"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteInquiry(inq.id)}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-rose-100 text-rose-700 text-xs font-semibold"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" /> Delete
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
         {/* ================= SITE CONTENT & SETTINGS TAB ================= */}
         {activeTab === "settings" && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -1471,10 +1601,10 @@ export function AdminDashboardClient({
               </button>
             </div>
 
-            {/* Business & Payment */}
+            {/* Business & Delivery */}
             <div className="rounded-3xl bg-white p-6 border border-[#F7C8D8] space-y-4">
               <h3 className="font-serif text-xl font-bold">
-                Delivery, Availability &amp; UPI Payment
+                Delivery &amp; Availability
               </h3>
               <label className="flex items-center gap-2 text-sm font-semibold">
                 <input
@@ -1535,51 +1665,14 @@ export function AdminDashboardClient({
                 </div>
               </div>
 
-              <input
-                value={settings.payment.upi_id}
-                onChange={(e) =>
-                  setSettings({
-                    ...settings,
-                    payment: { ...settings.payment, upi_id: e.target.value },
-                  })
-                }
-                placeholder="UPI ID (e.g. 9025658985@upi)"
-                className="w-full px-4 py-2.5 rounded-2xl bg-[#FFF7EB] border border-[#F7C8D8] text-sm"
-              />
-
-              <div className="flex flex-wrap items-center gap-3">
-                <label className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#FCE8EF] text-xs font-semibold cursor-pointer">
-                  <Upload className="w-3.5 h-3.5" />
-                  <span>Upload UPI QR</span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="sr-only"
-                    onChange={async (e) => {
-                      const f = e.target.files?.[0];
-                      if (!f) return;
-                      const url = await uploadFile(f, "site-assets");
-                      setSettings({
-                        ...settings,
-                        payment: { ...settings.payment, qr_code_url: url },
-                      });
-                      showToast("QR uploaded! Save settings to apply.");
-                    }}
-                  />
-                </label>
-
-                <button
-                  type="button"
-                  disabled={savingSettings}
-                  onClick={async () => {
-                    await saveSettingSection("business", settings.business);
-                    await saveSettingSection("payment", settings.payment);
-                  }}
-                  className="px-5 py-2.5 rounded-full bg-[#5C352A] text-white text-xs font-semibold"
-                >
-                  Save Business &amp; Payment
-                </button>
-              </div>
+              <button
+                type="button"
+                disabled={savingSettings}
+                onClick={() => saveSettingSection("business", settings.business)}
+                className="px-5 py-2.5 rounded-full bg-[#5C352A] text-white text-xs font-semibold"
+              >
+                Save Delivery Settings
+              </button>
             </div>
           </div>
         )}

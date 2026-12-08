@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, ShoppingBag, X, User, LogOut } from "lucide-react";
+import { Menu, ShoppingBag, X, User, ShieldCheck, LogOut } from "lucide-react";
 import { useCart } from "@/components/cart/CartContext";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
@@ -120,15 +120,26 @@ export function Navbar({ onOrderNow }: NavbarProps) {
           </motion.button>
 
           {authUser.authenticated ? (
-            <button
-              type="button"
-              onClick={handleSignOut}
-              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white/85 border border-[#F7C8D8] text-[#5C352A] text-xs font-semibold hover:bg-[#FCE8EF] transition-colors"
-              title="Sign out"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-              <span>Sign Out</span>
-            </button>
+            <div className="hidden sm:flex items-center gap-2">
+              {authUser.role === "admin" && (
+                <Link
+                  href="/admin"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#FCE8EF] border border-[#D9A08C]/50 text-[#5C352A] text-xs font-semibold hover:bg-[#F7C8D8] transition-colors"
+                >
+                  <ShieldCheck className="w-4 h-4 text-[#D9A08C]" />
+                  <span>Admin</span>
+                </Link>
+              )}
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white/85 border border-[#F7C8D8] text-[#5C352A] text-xs font-semibold hover:bg-[#FCE8EF] transition-colors"
+                title="Sign out"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span>Sign Out</span>
+              </button>
+            </div>
           ) : (
             <Link
               href="/login"
@@ -183,16 +194,27 @@ export function Navbar({ onOrderNow }: NavbarProps) {
                 </a>
               ))}
               {authUser.authenticated ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileOpen(false);
-                    handleSignOut();
-                  }}
-                  className="py-2 text-left text-base font-medium text-[#5C352A] border-b border-[#F7C8D8]/40"
-                >
-                  Sign Out
-                </button>
+                <>
+                  {authUser.role === "admin" && (
+                    <Link
+                      href="/admin"
+                      onClick={() => setMobileOpen(false)}
+                      className="py-2 text-base font-semibold text-[#D9A08C] border-b border-[#F7C8D8]/40"
+                    >
+                      Admin Dashboard
+                    </Link>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileOpen(false);
+                      handleSignOut();
+                    }}
+                    className="py-2 text-left text-base font-medium text-[#5C352A] border-b border-[#F7C8D8]/40"
+                  >
+                    Sign Out
+                  </button>
+                </>
               ) : (
                 <Link
                   href="/login"

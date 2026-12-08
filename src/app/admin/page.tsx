@@ -65,8 +65,8 @@ export default async function AdminPage() {
     );
   }
 
-  const [catRes, prodRes, orderRes, galRes, revRes, setRes] = await Promise.all(
-    [
+  const [catRes, prodRes, orderRes, galRes, revRes, setRes, inqRes] =
+    await Promise.all([
       admin
         .from("categories")
         .select("*")
@@ -90,8 +90,11 @@ export default async function AdminPage() {
         .select("*")
         .order("created_at", { ascending: false }),
       admin.from("site_settings").select("*"),
-    ]
-  );
+      admin
+        .from("contact_messages")
+        .select("*")
+        .order("created_at", { ascending: false }),
+    ]);
 
   const settings: SiteSettingsMap = {
     hero: { ...DEFAULT_SITE_SETTINGS.hero },
@@ -118,6 +121,17 @@ export default async function AdminPage() {
       initialOrders={(orderRes.data as Order[]) ?? []}
       initialGallery={(galRes.data as GalleryItem[]) ?? []}
       initialReviews={(revRes.data as Review[]) ?? []}
+      initialInquiries={
+        (inqRes.data as Array<{
+          id: string;
+          name: string;
+          phone: string;
+          email: string | null;
+          message: string;
+          is_resolved: boolean;
+          created_at: string;
+        }>) ?? []
+      }
       initialSettings={settings}
     />
   );

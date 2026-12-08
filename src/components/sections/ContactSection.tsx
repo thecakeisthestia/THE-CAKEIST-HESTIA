@@ -45,6 +45,7 @@ type ContactFormValues = z.infer<typeof contactSchema>;
 export function ContactSection({ contact }: { contact: ContactSettings }) {
   const { showToast } = useToast();
   const [sending, setSending] = useState(false);
+  const [sentOk, setSentOk] = useState(false);
 
   const {
     register,
@@ -63,6 +64,7 @@ export function ContactSection({ contact }: { contact: ContactSettings }) {
 
   const onSubmit = async (values: ContactFormValues) => {
     setSending(true);
+    setSentOk(false);
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
@@ -71,6 +73,7 @@ export function ContactSection({ contact }: { contact: ContactSettings }) {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to send message");
+      setSentOk(true);
       showToast("Message sent! Sasmitha will reply shortly.");
       reset();
     } catch (err) {
@@ -266,6 +269,13 @@ export function ContactSection({ contact }: { contact: ContactSettings }) {
                 )}
                 <span>{sending ? "Sending..." : "Send Inquiry"}</span>
               </button>
+
+              {sentOk && (
+                <p className="text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-2xl px-4 py-2.5">
+                  Inquiry sent to Sasmitha! We will reply on WhatsApp/phone
+                  shortly.
+                </p>
+              )}
             </form>
           </div>
         </div>
