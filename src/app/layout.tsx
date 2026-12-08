@@ -7,6 +7,7 @@ import {
 import "./globals.css";
 import { ToastProvider } from "@/components/ui/ToastProvider";
 import { CartProvider } from "@/components/cart/CartContext";
+import { BakeryJsonLd } from "@/components/seo/BakeryJsonLd";
 
 const playfair = Playfair_Display({
   variable: "--font-playfair",
@@ -31,24 +32,50 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "The Cakeist Hestia | Handcrafted Homemade Cakes in Madurai",
-    template: "%s | The Cakeist Hestia",
+    default:
+      "The Cakeist Hestia | Best Homemade Cakes & Home Bakery in Theppakulam, Madurai",
+    template: "%s | The Cakeist Hestia — Madurai Home Bakery",
   },
   description:
-    "Every Cake Tells a Sweet Story. Freshly baked homemade birthday cakes, custom cakes, cupcakes, brownies, and desserts in Madurai, Tamil Nadu by Sasmitha.",
+    "Order fresh homemade birthday cakes, custom theme cakes, eggless cakes, cupcakes, and brownies in Theppakulam, Chinna Anuppanadi & Madurai. Baked fresh to order by Sasmitha.",
   keywords: [
     "The Cakeist Hestia",
     "Homemade cakes Madurai",
-    "Custom cakes Madurai",
+    "Cake shop in Theppakulam Madurai",
+    "Home baker in Madurai",
+    "Home baking Madurai",
     "Birthday cakes Madurai",
-    "Home baker Tamil Nadu",
+    "Custom cakes Theppakulam",
     "Eggless cakes Madurai",
-    "Cupcakes and brownies Madurai",
+    "Fresh brownies and cupcakes Madurai",
+    "Best home bakery Chinna Anuppanadi Madurai",
+    "Small cake shop Madurai",
+    "Order cake on WhatsApp Madurai",
   ],
+  alternates: {
+    canonical: "/",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+  other: {
+    "geo.region": "IN-TN",
+    "geo.placename": "Theppakulam, Madurai",
+    "geo.position": "9.9114;78.1489",
+    ICBM: "9.9114, 78.1489",
+  },
   openGraph: {
-    title: "The Cakeist Hestia — Every Cake Tells a Sweet Story",
+    title:
+      "The Cakeist Hestia — Homemade Cakes & Custom Bakery in Theppakulam, Madurai",
     description:
-      "Handcrafted homemade cakes, cupcakes, brownies, and custom desserts baked with love in Madurai, Tamil Nadu.",
+      "Freshly baked homemade birthday cakes, custom cakes, cupcakes, and brownies in Theppakulam, Madurai. Order directly via WhatsApp.",
     url: siteUrl,
     siteName: "The Cakeist Hestia",
     locale: "en_IN",
@@ -58,15 +85,15 @@ export const metadata: Metadata = {
         url: "/images/logo.png",
         width: 512,
         height: 512,
-        alt: "The Cakeist Hestia Logo",
+        alt: "The Cakeist Hestia — Madurai Home Bakery Logo",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "The Cakeist Hestia | Homemade Cakes in Madurai",
+    title: "The Cakeist Hestia | Homemade Cakes in Theppakulam, Madurai",
     description:
-      "Handcrafted Happiness, One Cake at a Time. Order custom homemade cakes via WhatsApp.",
+      "Handcrafted Happiness, One Cake at a Time. Fresh homemade cakes in Madurai.",
     images: ["/images/logo.png"],
   },
 };
@@ -86,6 +113,7 @@ export default function RootLayout({
         suppressHydrationWarning
         className="min-h-full flex flex-col bg-[#FFF7EB] text-[#5C352A] selection:bg-[#F7C8D8] selection:text-[#5C352A]"
       >
+        <BakeryJsonLd />
         <ToastProvider>
           <CartProvider>{children}</CartProvider>
         </ToastProvider>
