@@ -1623,6 +1623,74 @@ export function AdminDashboardClient({
               )}
             </div>
 
+            {/* Custom Cake Reference Photos & Voice Note (if attached) */}
+            {(selectedOrder.order_items || []).map((item) => {
+              const cust = (item.customization || {}) as {
+                reference_images?: string[];
+                voice_note_url?: string | null;
+                custom_message?: string;
+                is_eggless?: boolean;
+              };
+              const imgs = Array.isArray(cust.reference_images)
+                ? cust.reference_images
+                : [];
+              return (
+                <div
+                  key={item.id}
+                  className="rounded-2xl bg-white p-4 border border-[#F7C8D8] text-xs space-y-2"
+                >
+                  <p className="font-bold text-sm text-[#5C352A]">
+                    {item.quantity}x {item.product_name} ({item.size},{" "}
+                    {item.flavour})
+                  </p>
+                  {cust.custom_message && (
+                    <p className="text-[#5C352A]/85">
+                      <strong>Customer Message / Suggestion:</strong>{" "}
+                      {cust.custom_message}
+                    </p>
+                  )}
+                  {imgs.length > 0 && (
+                    <div className="space-y-1.5">
+                      <p className="font-bold uppercase text-[11px] text-[#5C352A]/70">
+                        Reference Cake Photos
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        {imgs.map((url, idx) => (
+                          <a
+                            key={idx}
+                            href={url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="relative w-20 h-20 rounded-xl overflow-hidden border border-[#F7C8D8] block"
+                          >
+                            <Image
+                              src={url}
+                              alt={`Ref ${idx + 1}`}
+                              fill
+                              sizes="80px"
+                              className="object-cover"
+                            />
+                          </a>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {cust.voice_note_url && (
+                    <div className="space-y-1">
+                      <p className="font-bold uppercase text-[11px] text-[#5C352A]/70">
+                        Customer Voice Note
+                      </p>
+                      <audio
+                        controls
+                        src={cust.voice_note_url}
+                        className="w-full h-9"
+                      />
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="text-xs font-bold">Order Status</label>
