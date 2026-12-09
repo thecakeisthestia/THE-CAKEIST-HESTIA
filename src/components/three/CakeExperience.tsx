@@ -247,17 +247,22 @@ function CakeModel({
   }, [textures]);
 
   const rootRef = useRef<THREE.Group>(null);
-  const bottomSpongeRef = useRef<THREE.Group>(null);
-  const creamFillingRef = useRef<THREE.Group>(null);
-  const middleSpongeRef = useRef<THREE.Group>(null);
-  const berryFillingRef = useRef<THREE.Group>(null);
-  const topSpongeRef = useRef<THREE.Group>(null);
+  const mainCakeGroupRef = useRef<THREE.Group>(null);
+  const bunGroupRef = useRef<THREE.Group>(null);
 
+  const creamStreamRef = useRef<THREE.Mesh>(null);
   const outerButtercreamRef = useRef<THREE.Group>(null);
-  const glazeGroupRef = useRef<THREE.Group>(null);
+  const rosettesGroupRef = useRef<THREE.Group>(null);
+  const chocStreamRef = useRef<THREE.Mesh>(null);
+  const glazeCapRef = useRef<THREE.Group>(null);
+  const dripsGroupRef = useRef<THREE.Group>(null);
   const strawberryGroupRef = useRef<THREE.Group>(null);
   const berryRefs = useRef<(THREE.Group | null)[]>([]);
   const sliceGroupRef = useRef<THREE.Group>(null);
+  const sliceCreamRef = useRef<THREE.Group>(null);
+  const sliceGlazeRef = useRef<THREE.Group>(null);
+  const sliceRosetteRef = useRef<THREE.Group>(null);
+  const sliceBerryRef = useRef<THREE.Group>(null);
   const knifeRef = useRef<THREE.Group>(null);
   const particlesRef = useRef<THREE.Group>(null);
 
@@ -308,43 +313,46 @@ function CakeModel({
     const t = state.clock.elapsedTime;
     const dt = Math.min(delta, 0.05);
 
-    // Timeline segments:
-    // 0.00 - 0.12: Hero (full masterpiece scales 0.78 -> 1.0)
-    // 0.12 - 0.24: Scene 01 - Rotating Baked Sponge ("THE ART OF BAKING.")
-    // 0.24 - 0.38: Scene 02 - Exploded Cake ("BUILT WITH LOVE, LAYER BY LAYER.")
-    // 0.38 - 0.52: Scene 03 - Cream Application ("EVERY DETAIL MATTERS.")
-    // 0.52 - 0.66: Scene 04 - Chocolate Dripping ("PURE CHOCOLATE PERFECTION.")
-    // 0.66 - 0.80: Scene 05 - Strawberry Decoration ("DECORATED WITH PASSION.")
-    // 0.80 - 0.92: Scene 06 - Realistic Cake Cutting ("ONE SLICE. ENDLESS HAPPINESS.")
-    // 0.92 - 1.00: Scene 07 - Final Masterpiece ("MADE FOR YOUR SWEETEST MOMENTS.")
+    // Exact Sequential Cake-Making Flow:
+    // 0.00 - 0.16: Stage 0 - Bare Baked Bun only
+    // 0.16 - 0.36: Stage 1 - Cream pours from above onto bun & coats it
+    // 0.36 - 0.56: Stage 2 - Chocolate ganache pours from above, fills top & drips
+    // 0.56 - 0.74: Stage 3 - Cream rosettes & fresh strawberries decorate the cake
+    // 0.74 - 0.88: Stage 4 - Knife cuts cake & separates one slice
+    // 0.88 - 1.00: Stage 5 - Main cake fades away, leaving ONLY ONE final piece centered on plate!
 
-    const heroScale = (0.78 + smoothstep(0.0, 0.08, p) * 0.22) * 0.88;
-    const explodeWeight = bell(0.22, 0.28, 0.34, 0.4, p);
-    // Hero (p < 0.11) shows full decorated cake; Scene 01-02 reveal baked sponge & 5 layers; Scene 03+ builds back up!
-    const creamVisible = p < 0.1 ? 1 : smoothstep(0.38, 0.47, p);
-    const glazeProgress = p < 0.1 ? 1 : smoothstep(0.51, 0.6, p);
-    const berryProgress = p < 0.1 ? 1 : smoothstep(0.65, 0.75, p);
-    const knifeWeight = bell(0.79, 0.83, 0.88, 0.92, p);
-    const sliceOut = bell(0.82, 0.86, 0.92, 0.96, p);
-    const particleFade = 1 - smoothstep(0.9, 0.98, p);
+    const heroScale = (0.86 + smoothstep(0.0, 0.1, p) * 0.14) * 0.88;
 
-    // Camera choreography (mobile-safe framing so cake never clips or overlaps top text)
+    const creamStreamWeight = bell(0.14, 0.19, 0.29, 0.35, p);
+    const creamCoatProgress = smoothstep(0.18, 0.34, p);
+
+    const chocStreamWeight = bell(0.35, 0.4, 0.49, 0.54, p);
+    const glazeCapProgress = smoothstep(0.38, 0.48, p);
+    const dripsProgress = smoothstep(0.44, 0.55, p);
+
+    const rosetteProgress = smoothstep(0.55, 0.63, p);
+    const berryProgress = smoothstep(0.59, 0.72, p);
+
+    const knifeWeight = bell(0.73, 0.78, 0.84, 0.88, p);
+    const sliceOut = smoothstep(0.77, 0.86, p);
+    const singlePieceStage = smoothstep(0.87, 0.94, p);
+    const particleFade = 1 - smoothstep(0.88, 0.97, p);
+
+    // Camera choreography (mobile-safe framing, smooth zoom into final single piece)
     const baseZ = isMobile ? 7.4 : 5.15;
     const targetCamZ =
       baseZ -
-      smoothstep(0.04, 0.2, p) * 0.4 +
-      explodeWeight * 0.85 -
-      bell(0.39, 0.44, 0.5, 0.54, p) * 0.45 -
-      sliceOut * 0.75 +
-      smoothstep(0.9, 1.0, p) * 0.6;
+      smoothstep(0.05, 0.25, p) * 0.35 -
+      sliceOut * 0.65 -
+      singlePieceStage * 0.65;
     const targetCamY =
       (isMobile ? 1.85 : 1.65) +
-      explodeWeight * 0.42 +
-      sliceOut * 0.16 +
+      bell(0.15, 0.3, 0.5, 0.65, p) * 0.32 -
+      singlePieceStage * 0.25 +
       pointerRef.current.y * 0.2;
     const targetCamX =
-      (isMobile ? 0 : Math.sin(p * Math.PI * 2) * 0.28) +
-      pointerRef.current.x * 0.28;
+      (isMobile ? 0 : Math.sin(p * Math.PI * 2) * 0.2) +
+      pointerRef.current.x * 0.26;
 
     const cam = state.camera;
     cam.position.set(
@@ -352,36 +360,31 @@ function CakeModel({
       THREE.MathUtils.lerp(cam.position.y, targetCamY, dt * 4),
       THREE.MathUtils.lerp(cam.position.z, targetCamZ, dt * 4)
     );
-    cam.lookAt(0, isMobile ? -0.15 : 0.05, sliceOut * 0.35);
+    cam.lookAt(0, isMobile ? -0.15 : 0.02, 0);
 
     if (rootRef.current) {
       rootRef.current.scale.setScalar(
         THREE.MathUtils.lerp(rootRef.current.scale.x, heroScale, dt * 6)
       );
 
-      // Move cake dynamically WITH scroll: gentle vertical travel + exit upward at end of Scene 07
-      const exitLift = smoothstep(0.9, 1.0, p) * 1.45;
-      const mobileDrop = isMobile ? -0.28 : 0;
-      const targetPosY = mobileDrop + Math.sin(p * Math.PI * 3) * 0.14 + exitLift;
-      const targetPosX = isMobile ? 0 : Math.sin(p * Math.PI * 2) * 0.22;
+      // Dynamic scroll movement + upward lift at end
+      const exitLift = smoothstep(0.95, 1.0, p) * 0.9;
+      const mobileDrop = isMobile ? -0.26 : 0;
+      const targetPosY = mobileDrop + Math.sin(p * Math.PI * 3) * 0.1 + exitLift;
       rootRef.current.position.y = THREE.MathUtils.lerp(
         rootRef.current.position.y,
         targetPosY,
         dt * 5
       );
-      rootRef.current.position.x = THREE.MathUtils.lerp(
-        rootRef.current.position.x,
-        targetPosX,
-        dt * 5
-      );
 
       const idleSpin = reducedMotion ? 0 : t * 0.18;
-      const scrollSpin = p * Math.PI * 5;
+      const scrollSpin = p * Math.PI * 4.2;
       const manualSpin = dragRotRef.current.y;
       const targetAngle = idleSpin + scrollSpin + manualSpin;
-      // In Scene 06 (cutting), orient theta=0 slice wedge toward camera (+Z)
+      // Orient slice toward camera (+Z) when cutting, then angle 3/4 in final single piece stage!
       const nearestFront = Math.round(targetAngle / (Math.PI * 2)) * (Math.PI * 2);
-      const finalRotY = THREE.MathUtils.lerp(targetAngle, nearestFront, sliceOut * 0.94);
+      const cutRotY = THREE.MathUtils.lerp(targetAngle, nearestFront, sliceOut * 0.94);
+      const finalRotY = THREE.MathUtils.lerp(cutRotY, nearestFront - 0.55, singlePieceStage);
 
       rootRef.current.rotation.y = THREE.MathUtils.lerp(
         rootRef.current.rotation.y,
@@ -390,62 +393,68 @@ function CakeModel({
       );
       rootRef.current.rotation.x = THREE.MathUtils.lerp(
         rootRef.current.rotation.x,
-        0.1 + sliceOut * 0.12 + dragRotRef.current.x * 0.25,
+        0.1 + sliceOut * 0.08 + dragRotRef.current.x * 0.25,
         dt * 4
       );
     }
 
-    // 5 Inner Layers Vertical Explosion (Scene 02)
-    if (bottomSpongeRef.current) {
-      bottomSpongeRef.current.position.y = THREE.MathUtils.lerp(
-        bottomSpongeRef.current.position.y,
-        -0.46 - explodeWeight * 0.65,
-        dt * 6
-      );
-    }
-    if (creamFillingRef.current) {
-      creamFillingRef.current.position.y = THREE.MathUtils.lerp(
-        creamFillingRef.current.position.y,
-        -0.25 - explodeWeight * 0.28,
-        dt * 6
-      );
-    }
-    if (middleSpongeRef.current) {
-      middleSpongeRef.current.position.y = THREE.MathUtils.lerp(
-        middleSpongeRef.current.position.y,
-        -0.04 + explodeWeight * 0.05,
-        dt * 6
-      );
-    }
-    if (berryFillingRef.current) {
-      berryFillingRef.current.position.y = THREE.MathUtils.lerp(
-        berryFillingRef.current.position.y,
-        0.14 + explodeWeight * 0.36,
-        dt * 6
-      );
-    }
-    if (topSpongeRef.current) {
-      topSpongeRef.current.position.y = THREE.MathUtils.lerp(
-        topSpongeRef.current.position.y,
-        0.36 + explodeWeight * 0.72,
-        dt * 6
-      );
+    // Main 315° cake shrinks/recedes cleanly when final single piece stage arrives
+    if (mainCakeGroupRef.current) {
+      const mainScale = Math.max(0.001, 1 - singlePieceStage);
+      mainCakeGroupRef.current.scale.setScalar(mainScale);
+      mainCakeGroupRef.current.position.z = -singlePieceStage * 1.8;
+      mainCakeGroupRef.current.visible = singlePieceStage < 0.96;
     }
 
-    // Outer buttercream sleeve & rosettes (Scene 03)
+    // Stage 1: Cream Pour Stream from top (y = 2.6 -> 0.55)
+    if (creamStreamRef.current) {
+      creamStreamRef.current.visible = creamStreamWeight > 0.02;
+      creamStreamRef.current.scale.set(
+        0.5 + creamStreamWeight * 0.5,
+        Math.max(0.01, creamStreamWeight),
+        0.5 + creamStreamWeight * 0.5
+      );
+      creamStreamRef.current.position.y = 1.65 - creamStreamWeight * 0.25;
+    }
+
+    // Stage 1: Outer buttercream smoothly coats the bun from top down
     if (outerButtercreamRef.current) {
-      const s = Math.max(0.001, creamVisible);
-      outerButtercreamRef.current.visible = creamVisible > 0.03;
-      outerButtercreamRef.current.scale.set(1, s, 1);
+      outerButtercreamRef.current.visible = creamCoatProgress > 0.02;
+      outerButtercreamRef.current.scale.set(1, Math.max(0.001, creamCoatProgress), 1);
+      outerButtercreamRef.current.position.y = (1 - creamCoatProgress) * 0.54;
     }
 
-    // Chocolate glaze & drips (Scene 04)
-    if (glazeGroupRef.current) {
-      glazeGroupRef.current.visible = glazeProgress > 0.03;
-      glazeGroupRef.current.scale.set(1, Math.max(0.001, glazeProgress), 1);
+    // Stage 2: Chocolate Pour Stream from top
+    if (chocStreamRef.current) {
+      chocStreamRef.current.visible = chocStreamWeight > 0.02;
+      chocStreamRef.current.scale.set(
+        0.5 + chocStreamWeight * 0.5,
+        Math.max(0.01, chocStreamWeight),
+        0.5 + chocStreamWeight * 0.5
+      );
+      chocStreamRef.current.position.y = 1.7 - chocStreamWeight * 0.22;
     }
 
-    // Individual strawberries flying in from 3D directions (Scene 05)
+    // Stage 2: Glossy Chocolate Ganache Cap expands across top
+    if (glazeCapRef.current) {
+      glazeCapRef.current.visible = glazeCapProgress > 0.02;
+      const s = Math.max(0.001, glazeCapProgress);
+      glazeCapRef.current.scale.set(s, 1, s);
+    }
+
+    // Stage 2: Chocolate Drips flow down the sides
+    if (dripsGroupRef.current) {
+      dripsGroupRef.current.visible = dripsProgress > 0.02;
+      dripsGroupRef.current.scale.set(1, Math.max(0.001, dripsProgress), 1);
+    }
+
+    // Stage 3: Piped Cream Rosettes
+    if (rosettesGroupRef.current) {
+      rosettesGroupRef.current.visible = rosetteProgress > 0.02;
+      rosettesGroupRef.current.scale.setScalar(Math.max(0.001, rosetteProgress));
+    }
+
+    // Stage 3: Strawberries fly in from above & land on rosettes
     if (strawberryGroupRef.current) {
       strawberryGroupRef.current.visible = berryProgress > 0.02;
       berryRefs.current.forEach((bGroup, idx) => {
@@ -453,16 +462,16 @@ function CakeModel({
         const tgt = strawberryTargets[idx];
         const inv = 1 - berryProgress;
         bGroup.position.set(
-          tgt.tx + tgt.ox * inv,
+          tgt.tx + tgt.ox * inv * 0.5,
           tgt.ty + tgt.oy * inv,
-          tgt.tz + tgt.oz * inv
+          tgt.tz + tgt.oz * inv * 0.5
         );
-        bGroup.rotation.set(inv * 1.4, tgt.rotY + inv * Math.PI, inv * 0.8);
-        bGroup.scale.setScalar(0.5 + berryProgress * 0.5);
+        bGroup.rotation.set(inv * 1.1, tgt.rotY + inv * Math.PI, inv * 0.6);
+        bGroup.scale.setScalar(0.45 + berryProgress * 0.55);
       });
     }
 
-    // Stainless-steel Cake Knife (Scene 06)
+    // Stage 4: Stainless-steel Cake Knife slices down
     if (knifeRef.current) {
       knifeRef.current.visible = knifeWeight > 0.02;
       knifeRef.current.position.y = THREE.MathUtils.lerp(2.2, 0.22, knifeWeight);
@@ -470,11 +479,34 @@ function CakeModel({
       knifeRef.current.rotation.x = THREE.MathUtils.lerp(-0.42, 0.04, knifeWeight);
     }
 
-    // Triangular 45° Cake Slice moving outward (Scene 06)
+    // Stage 4 & 5: Triangular 45° Cake Slice slides out, then moves to exact plate center!
     if (sliceGroupRef.current) {
-      sliceGroupRef.current.position.z = sliceOut * 1.25;
-      sliceGroupRef.current.position.y = sliceOut * 0.14;
-      sliceGroupRef.current.rotation.x = sliceOut * 0.09;
+      const pullOutZ = sliceOut * 1.15 * (1 - singlePieceStage);
+      const centerZ = singlePieceStage * -0.58; // center the triangular wedge over plate origin!
+      sliceGroupRef.current.position.z = pullOutZ + centerZ;
+      sliceGroupRef.current.position.y = sliceOut * 0.06 * (1 - singlePieceStage);
+      sliceGroupRef.current.scale.setScalar(1 + singlePieceStage * 0.18);
+    }
+
+    // Sync 45° slice wedge layers with the exact same making stages!
+    if (sliceCreamRef.current) {
+      sliceCreamRef.current.visible = creamCoatProgress > 0.02;
+      sliceCreamRef.current.scale.set(1, Math.max(0.001, creamCoatProgress), 1);
+      sliceCreamRef.current.position.y = (1 - creamCoatProgress) * 0.54;
+    }
+    if (sliceGlazeRef.current) {
+      sliceGlazeRef.current.visible = glazeCapProgress > 0.02;
+      const gs = Math.max(0.001, glazeCapProgress);
+      sliceGlazeRef.current.scale.set(gs, 1, gs);
+    }
+    if (sliceRosetteRef.current) {
+      sliceRosetteRef.current.visible = rosetteProgress > 0.02;
+      sliceRosetteRef.current.scale.setScalar(Math.max(0.001, rosetteProgress));
+    }
+    if (sliceBerryRef.current) {
+      sliceBerryRef.current.visible = berryProgress > 0.02;
+      sliceBerryRef.current.scale.setScalar(0.45 + berryProgress * 0.55);
+      sliceBerryRef.current.position.y = (1 - berryProgress) * 1.4;
     }
 
     if (particlesRef.current) {
@@ -502,197 +534,193 @@ function CakeModel({
         </mesh>
       </group>
 
-      {/* 5 Inner Cake Layers (315° main body) */}
-      <group ref={bottomSpongeRef} position={[0, -0.46, 0]}>
-        <CakeLayerMesh
-          radius={CAKE_RADIUS}
-          height={0.28}
-          materialProps={{
-            map: textures.spongeMap,
-            bumpMap: textures.spongeBump,
-            bumpScale: 0.045,
-            roughness: 0.88,
-          }}
-        />
-      </group>
-
-      <group ref={creamFillingRef} position={[0, -0.25, 0]}>
-        <CakeLayerMesh
-          radius={CAKE_RADIUS - 0.01}
-          height={0.14}
-          materialProps={{
-            map: textures.creamMap,
-            bumpMap: textures.creamBump,
-            bumpScale: 0.02,
-            roughness: 0.3,
-            sheen: 0.7,
-          }}
-        />
-      </group>
-
-      <group ref={middleSpongeRef} position={[0, -0.04, 0]}>
-        <CakeLayerMesh
-          radius={CAKE_RADIUS}
-          height={0.26}
-          materialProps={{
-            map: textures.spongeMap,
-            bumpMap: textures.spongeBump,
-            bumpScale: 0.045,
-            roughness: 0.88,
-          }}
-        />
-      </group>
-
-      <group ref={berryFillingRef} position={[0, 0.14, 0]}>
-        <CakeLayerMesh
-          radius={CAKE_RADIUS - 0.02}
-          height={0.11}
-          materialProps={{
-            color: "#B91D3A",
-            roughness: 0.22,
-            clearcoat: 0.6,
-          }}
-        />
-      </group>
-
-      <group ref={topSpongeRef} position={[0, 0.36, 0]}>
-        <CakeLayerMesh
-          radius={CAKE_RADIUS}
-          height={0.32}
-          materialProps={{
-            map: textures.spongeMap,
-            bumpMap: textures.spongeBump,
-            bumpScale: 0.045,
-            roughness: 0.88,
-          }}
-        />
-      </group>
-
-      {/* Outer Smooth Buttercream Coat + Cut Cross-Section Caps + Hand-Piped Rosettes */}
-      <group ref={outerButtercreamRef}>
-        <group position={[0, -0.04, 0]}>
+      {/* Main 315° Cake Body (Fades away in Stage 5 to leave ONE final slice!) */}
+      <group ref={mainCakeGroupRef}>
+        {/* Stage 0: Bare Baked Sponge Bun */}
+        <group ref={bunGroupRef} position={[0, -0.04, 0]}>
           <CakeLayerMesh
-            radius={CAKE_RADIUS + 0.045}
-            height={1.14}
+            radius={CAKE_RADIUS}
+            height={1.12}
             cutFaceTexture={textures.cutFaceMap}
             materialProps={{
-              map: textures.creamMap,
-              bumpMap: textures.creamBump,
-              bumpScale: 0.028,
-              roughness: 0.3,
-              sheen: 0.75,
-              sheenColor: "#FFFDF8",
+              map: textures.spongeMap,
+              bumpMap: textures.spongeBump,
+              bumpScale: 0.048,
+              roughness: 0.88,
             }}
           />
         </group>
-        {/* Top Piped Cream Rosettes */}
-        {strawberryTargets.map((tgt, idx) => (
-          <CreamRosette
-            key={idx}
-            textures={textures}
-            position={[tgt.tx, 0.58, tgt.tz]}
-            scale={1.32}
+
+        {/* Stage 1: Cream Pour Stream from above + Buttercream Coating */}
+        <mesh ref={creamStreamRef} position={[0, 1.65, 0]} visible={false}>
+          <cylinderGeometry args={[0.14, 0.34, 2.2, 20]} />
+          <meshPhysicalMaterial
+            color="#FFF7EA"
+            roughness={0.18}
+            clearcoat={0.7}
+            sheen={0.8}
           />
-        ))}
-      </group>
+        </mesh>
 
-      {/* Glossy Chocolate Ganache Cap + 18 Organic Drips + Chocolate Curls */}
-      <group ref={glazeGroupRef} position={[0, 0.54, 0]}>
-        <CakeLayerMesh
-          radius={CAKE_RADIUS + 0.06}
-          height={0.08}
-          showCutFaces={false}
-          materialProps={{
-            color: "#3A1C12",
-            roughness: 0.12,
-            metalness: 0.05,
-            clearcoat: 1.0,
-            clearcoatRoughness: 0.06,
-          }}
-        />
-        {dripSeeds.map((d, idx) => (
-          <group key={idx} position={[d.x, -d.len / 2, d.z]}>
-            <mesh castShadow>
-              <cylinderGeometry args={[0.042, 0.028, d.len, 10]} />
-              <meshPhysicalMaterial
-                color="#3A1C12"
-                roughness={0.1}
-                clearcoat={1}
-                clearcoatRoughness={0.06}
-              />
-            </mesh>
-            <mesh position={[0, -d.len / 2, 0]}>
-              <sphereGeometry args={[0.04, 10, 10]} />
-              <meshPhysicalMaterial
-                color="#3A1C12"
-                roughness={0.1}
-                clearcoat={1}
-                clearcoatRoughness={0.06}
-              />
-            </mesh>
+        <group ref={outerButtercreamRef} visible={false}>
+          <group position={[0, -0.04, 0]}>
+            <CakeLayerMesh
+              radius={CAKE_RADIUS + 0.045}
+              height={1.14}
+              cutFaceTexture={textures.cutFaceMap}
+              materialProps={{
+                map: textures.creamMap,
+                bumpMap: textures.creamBump,
+                bumpScale: 0.028,
+                roughness: 0.3,
+                sheen: 0.75,
+                sheenColor: "#FFFDF8",
+              }}
+            />
           </group>
-        ))}
-        {/* Chocolate Curls / Shavings on Center Top */}
-        {Array.from({ length: 8 }).map((_, i) => {
-          const a = (i / 8) * Math.PI * 2;
-          return (
-            <mesh
-              key={i}
-              position={[Math.sin(a) * 0.38, 0.07, Math.cos(a) * 0.38]}
-              rotation={[0.4, a, 0.6]}
-              castShadow
-            >
-              <torusGeometry args={[0.09, 0.024, 8, 16, Math.PI * 1.3]} />
-              <meshPhysicalMaterial
-                color="#26120B"
-                roughness={0.18}
-                clearcoat={0.7}
-              />
-            </mesh>
-          );
-        })}
-      </group>
+        </group>
 
-      {/* Sculpted Realistic Strawberries */}
-      <group ref={strawberryGroupRef}>
-        {strawberryTargets.map((tgt, idx) => (
-          <group
-            key={idx}
-            ref={(el) => {
-              berryRefs.current[idx] = el;
+        {/* Stage 2: Chocolate Ganache Pour Stream + Top Cap + Drips */}
+        <mesh ref={chocStreamRef} position={[0, 1.7, 0]} visible={false}>
+          <cylinderGeometry args={[0.11, 0.28, 2.2, 20]} />
+          <meshPhysicalMaterial
+            color="#3A1C12"
+            roughness={0.08}
+            clearcoat={1.0}
+            clearcoatRoughness={0.05}
+          />
+        </mesh>
+
+        <group ref={glazeCapRef} position={[0, 0.54, 0]} visible={false}>
+          <CakeLayerMesh
+            radius={CAKE_RADIUS + 0.06}
+            height={0.08}
+            showCutFaces={false}
+            materialProps={{
+              color: "#3A1C12",
+              roughness: 0.12,
+              metalness: 0.05,
+              clearcoat: 1.0,
+              clearcoatRoughness: 0.06,
             }}
-            position={[tgt.tx, tgt.ty, tgt.tz]}
-          >
-            <RealisticStrawberry textures={textures} position={[0, 0, 0]} scale={1.1} />
-          </group>
-        ))}
-        {/* Centerpiece Hero Strawberry */}
-        <RealisticStrawberry
-          textures={textures}
-          position={[0, 0.72, -0.08]}
-          scale={1.45}
-          rotation={[0.08, 0.3, -0.05]}
-        />
+          />
+          {Array.from({ length: 8 }).map((_, i) => {
+            const a = (i / 8) * Math.PI * 2;
+            return (
+              <mesh
+                key={i}
+                position={[Math.sin(a) * 0.38, 0.07, Math.cos(a) * 0.38]}
+                rotation={[0.4, a, 0.6]}
+                castShadow
+              >
+                <torusGeometry args={[0.09, 0.024, 8, 16, Math.PI * 1.3]} />
+                <meshPhysicalMaterial
+                  color="#26120B"
+                  roughness={0.18}
+                  clearcoat={0.7}
+                />
+              </mesh>
+            );
+          })}
+        </group>
+
+        <group ref={dripsGroupRef} position={[0, 0.52, 0]} visible={false}>
+          {dripSeeds.map((d, idx) => (
+            <group key={idx} position={[d.x, -d.len / 2, d.z]}>
+              <mesh castShadow>
+                <cylinderGeometry args={[0.042, 0.028, d.len, 10]} />
+                <meshPhysicalMaterial
+                  color="#3A1C12"
+                  roughness={0.1}
+                  clearcoat={1}
+                  clearcoatRoughness={0.06}
+                />
+              </mesh>
+              <mesh position={[0, -d.len / 2, 0]}>
+                <sphereGeometry args={[0.04, 10, 10]} />
+                <meshPhysicalMaterial
+                  color="#3A1C12"
+                  roughness={0.1}
+                  clearcoat={1}
+                  clearcoatRoughness={0.06}
+                />
+              </mesh>
+            </group>
+          ))}
+        </group>
+
+        {/* Stage 3: Piped Cream Rosettes + Fresh Strawberries */}
+        <group ref={rosettesGroupRef} visible={false}>
+          {strawberryTargets.map((tgt, idx) => (
+            <CreamRosette
+              key={idx}
+              textures={textures}
+              position={[tgt.tx, 0.58, tgt.tz]}
+              scale={1.32}
+            />
+          ))}
+        </group>
+
+        <group ref={strawberryGroupRef} visible={false}>
+          {strawberryTargets.map((tgt, idx) => (
+            <group
+              key={idx}
+              ref={(el) => {
+                berryRefs.current[idx] = el;
+              }}
+              position={[tgt.tx, tgt.ty, tgt.tz]}
+            >
+              <RealisticStrawberry textures={textures} position={[0, 0, 0]} scale={1.1} />
+            </group>
+          ))}
+          <RealisticStrawberry
+            textures={textures}
+            position={[0, 0.72, -0.08]}
+            scale={1.45}
+            rotation={[0.08, 0.3, -0.05]}
+          />
+        </group>
       </group>
 
-      {/* Removable 45° Slice Wedge (Separates in Scene 06 with Full Layered Cross-Section!) */}
+      {/* Removable 45° Slice Wedge (Part of the bare bun in Stage 0, builds up with Stages 1-3, separates in Stage 4, stays centered alone in Stage 5!) */}
       <group ref={sliceGroupRef}>
+        {/* Slice Bun */}
         <group position={[0, -0.04, 0]}>
           <CakeLayerMesh
-            radius={CAKE_RADIUS + 0.045}
-            height={1.14}
+            radius={CAKE_RADIUS}
+            height={1.12}
             isSlice
             cutFaceTexture={textures.cutFaceMap}
             materialProps={{
-              map: textures.creamMap,
-              bumpMap: textures.creamBump,
-              bumpScale: 0.028,
-              roughness: 0.3,
-              sheen: 0.75,
+              map: textures.spongeMap,
+              bumpMap: textures.spongeBump,
+              bumpScale: 0.048,
+              roughness: 0.88,
             }}
           />
         </group>
-        <group position={[0, 0.54, 0]}>
+
+        {/* Slice Cream Coat */}
+        <group ref={sliceCreamRef} visible={false}>
+          <group position={[0, -0.04, 0]}>
+            <CakeLayerMesh
+              radius={CAKE_RADIUS + 0.045}
+              height={1.14}
+              isSlice
+              cutFaceTexture={textures.cutFaceMap}
+              materialProps={{
+                map: textures.creamMap,
+                bumpMap: textures.creamBump,
+                bumpScale: 0.028,
+                roughness: 0.3,
+                sheen: 0.75,
+              }}
+            />
+          </group>
+        </group>
+
+        {/* Slice Chocolate Glaze */}
+        <group ref={sliceGlazeRef} position={[0, 0.54, 0]} visible={false}>
           <CakeLayerMesh
             radius={CAKE_RADIUS + 0.06}
             height={0.08}
@@ -706,16 +734,24 @@ function CakeModel({
             }}
           />
         </group>
-        <CreamRosette
-          textures={textures}
-          position={[0, 0.58, CAKE_RADIUS * 0.7]}
-          scale={1.32}
-        />
-        <RealisticStrawberry
-          textures={textures}
-          position={[0, 0.72, CAKE_RADIUS * 0.7]}
-          scale={1.1}
-        />
+
+        {/* Slice Cream Rosette */}
+        <group ref={sliceRosetteRef} visible={false}>
+          <CreamRosette
+            textures={textures}
+            position={[0, 0.58, CAKE_RADIUS * 0.7]}
+            scale={1.32}
+          />
+        </group>
+
+        {/* Slice Strawberry */}
+        <group ref={sliceBerryRef} visible={false}>
+          <RealisticStrawberry
+            textures={textures}
+            position={[0, 0.72, CAKE_RADIUS * 0.7]}
+            scale={1.1}
+          />
+        </group>
       </group>
 
       {/* Stainless-Steel Cake Knife */}

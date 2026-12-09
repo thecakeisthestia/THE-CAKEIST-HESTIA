@@ -47,10 +47,10 @@ interface StoryScene {
 const SCENES: StoryScene[] = [
   {
     id: "scene-01",
-    eyebrow: "Scene 01 · Rotating Cake",
-    heading: "THE ART OF BAKING.",
+    eyebrow: "Step 01 · Freshly Baked Sponge",
+    heading: "WARM COCOA SPONGE.",
     subtitle:
-      "Rich dark cocoa, farm-fresh butter, and Madagascar vanilla folded gently into every velvety sponge.",
+      "It begins with a freshly baked, moist dark chocolate sponge resting warm on our studio pedestal.",
     bg: "#FFF4E6",
     textColor: "#382018",
     mutedColor: "#5C352A",
@@ -59,22 +59,10 @@ const SCENES: StoryScene[] = [
   },
   {
     id: "scene-02",
-    eyebrow: "Scene 02 · Exploded Layers",
-    heading: "BUILT WITH LOVE, LAYER BY LAYER.",
+    eyebrow: "Step 02 · Cream Pour",
+    heading: "SILKY BUTTERCREAM.",
     subtitle:
-      "Three moist chocolate sponges, whipped vanilla cream, and ruby strawberry filling floating in harmony.",
-    bg: "#C47B45",
-    textColor: "#FFF9F1",
-    mutedColor: "#FFF4E6",
-    accentColor: "#241713",
-    isDark: false,
-  },
-  {
-    id: "scene-03",
-    eyebrow: "Scene 03 · Cream Application",
-    heading: "EVERY DETAIL MATTERS.",
-    subtitle:
-      "Silky hand-spread buttercream and delicate piped rosettes sculpted smoothly around every tier.",
+      "Whipped Madagascar vanilla cream pours gently from above, wrapping every inch of the sponge.",
     bg: "#F2C7AA",
     textColor: "#241713",
     mutedColor: "#382018",
@@ -82,11 +70,11 @@ const SCENES: StoryScene[] = [
     isDark: false,
   },
   {
-    id: "scene-04",
-    eyebrow: "Scene 04 · Chocolate Dripping",
-    heading: "PURE CHOCOLATE PERFECTION.",
+    id: "scene-03",
+    eyebrow: "Step 03 · Chocolate Fill",
+    heading: "PURE CHOCOLATE DRIP.",
     subtitle:
-      "Mirror-gloss Belgian dark chocolate ganache cascading slowly down chilled artisan tiers.",
+      "Rich glossy Belgian dark chocolate ganache pours onto the crown and cascades smoothly down the sides.",
     bg: "#382018",
     textColor: "#FFF4E6",
     mutedColor: "#F2C7AA",
@@ -94,11 +82,11 @@ const SCENES: StoryScene[] = [
     isDark: true,
   },
   {
-    id: "scene-05",
-    eyebrow: "Scene 05 · Strawberry Decoration",
+    id: "scene-04",
+    eyebrow: "Step 04 · Strawberry Design",
     heading: "DECORATED WITH PASSION.",
     subtitle:
-      "Sun-ripened strawberries and chocolate curls crowned one delicate detail at a time.",
+      "Hand-piped cream rosettes and fresh glistening strawberries finish the handcrafted masterpiece.",
     bg: "#E9A1B0",
     textColor: "#241713",
     mutedColor: "#382018",
@@ -106,23 +94,11 @@ const SCENES: StoryScene[] = [
     isDark: false,
   },
   {
-    id: "scene-06",
-    eyebrow: "Scene 06 · Realistic Cake Cutting",
+    id: "scene-05",
+    eyebrow: "Step 05 · The Perfect Slice",
     heading: "ONE SLICE. ENDLESS HAPPINESS.",
     subtitle:
-      "Cut cleanly to reveal moist cocoa crumb, silky cream ribbons, and bright berry heart.",
-    bg: "#FFF9F1",
-    textColor: "#382018",
-    mutedColor: "#5C352A",
-    accentColor: "#C47B45",
-    isDark: false,
-  },
-  {
-    id: "scene-07",
-    eyebrow: "Scene 07 · Final Masterpiece",
-    heading: "MADE FOR YOUR SWEETEST MOMENTS.",
-    subtitle:
-      "Handcrafted fresh to order in Madurai for birthdays, weddings, and unforgettable celebrations.",
+      "A clean cut reveals moist chocolate sponge, silky vanilla cream, and ruby strawberry layers — crafted just for you.",
     bg: "#241713",
     textColor: "#FFF4E6",
     mutedColor: "#F2C7AA",
@@ -220,7 +196,7 @@ export function CinematicHeroAndStory({
             setActiveScene(-1);
           } else {
             const idx = Math.min(
-              6,
+              SCENES.length - 1,
               Math.floor(((p - 0.08) / 0.92) * SCENES.length)
             );
             setActiveScene(idx);
@@ -359,8 +335,8 @@ export function CinematicHeroAndStory({
                 </p>
               </div>
 
-              {/* Bottom CTA for Scene 07 */}
-              {idx === 6 && isActive && (
+              {/* Bottom CTA for Final Single Slice Scene */}
+              {idx === SCENES.length - 1 && isActive && (
                 <div className="flex flex-wrap items-center gap-4 pointer-events-auto">
                   <div className="relative w-12 h-12 rounded-full overflow-hidden border border-[#F2C7AA]/60">
                     <Image
@@ -387,7 +363,7 @@ export function CinematicHeroAndStory({
 
         {/* Minimal Scene Progress Dots */}
         <div className="hidden md:flex fixed right-6 top-1/2 -translate-y-1/2 z-20 flex-col gap-2 pointer-events-none">
-          {[-1, 0, 1, 2, 3, 4, 5, 6].map((i) => (
+          {[-1, 0, 1, 2, 3, 4].map((i) => (
             <span
               key={i}
               className={`block w-1.5 rounded-full transition-all duration-300 ${
