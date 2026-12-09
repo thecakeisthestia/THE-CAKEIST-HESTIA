@@ -1,38 +1,12 @@
 "use client";
 
-import React, { Component, useEffect, useRef, useState } from "react";
-import dynamic from "next/dynamic";
+import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowDown, ArrowRight, Sparkles } from "lucide-react";
 
 gsap.registerPlugin(ScrollTrigger);
-
-const CinematicCakeCanvas = dynamic(
-  () =>
-    import("@/components/three/CinematicCakeCanvas").then(
-      (m) => m.CinematicCakeCanvas
-    ),
-  { ssr: false }
-);
-
-class WebGLErrorBoundary extends Component<
-  { fallback: React.ReactNode; children: React.ReactNode },
-  { hasError: boolean }
-> {
-  constructor(props: { fallback: React.ReactNode; children: React.ReactNode }) {
-    super(props);
-    this.state = { hasError: false };
-  }
-  static getDerivedStateFromError() {
-    return { hasError: true };
-  }
-  render() {
-    if (this.state.hasError) return this.props.fallback;
-    return this.props.children;
-  }
-}
 
 interface StoryScene {
   id: string;
@@ -62,7 +36,7 @@ const SCENES: StoryScene[] = [
     eyebrow: "Scene 02 · Layers of Love",
     heading: "BUILT IN LAYERS.",
     subtitle:
-      "Velvety chocolate sponge, clouds of whipped cream, and ruby strawberry compote balanced in harmony.",
+      "Velvety chocolate sponge, clouds of whipped cream, and glossy ganache balanced in harmony.",
     bg: "#C47B45",
     textColor: "#FFF9F1",
     mutedColor: "#FFF4E6",
@@ -114,55 +88,55 @@ const SCENES: StoryScene[] = [
   },
 ];
 
+function smoothstep(edge0: number, edge1: number, x: number): number {
+  const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
+}
+
+function bell(a: number, b: number, c: number, d: number, x: number): number {
+  return smoothstep(a, b, x) * (1 - smoothstep(c, d, x));
+}
+
 export function CinematicHeroAndStory({
   onOrderNow,
 }: {
   onOrderNow: () => void;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const bgRef = useRef<HTMLDivElement>(null);
-  const scrollProgressRef = useRef(0);
-  const pointerRef = useRef({ x: 0, y: 0 });
+  const stageRef = useRef<HTMLDivElement>(null);
+  const heroCakeRef = useRef<HTMLDivElement>(null);
+  const spongeRef = useRef<HTMLDivElement>(null);
+  const layersGroupRef = useRef<HTMLDivElement>(null);
+  const layerBaseRef = useRef<HTMLDivElement>(null);
+  const layerCreamRef = useRef<HTMLDivElement>(null);
+  const layerChocRef = useRef<HTMLDivElement>(null);
+  const layerTopRef = useRef<HTMLDivElement>(null);
+  const slicedCakeRef = useRef<HTMLDivElement>(null);
 
   const [activeScene, setActiveScene] = useState(-1); // -1 = Hero, 0..5 = Scene 01..06
-  const [isMobile, setIsMobile] = useState(false);
+  const [pointer, setPointer] = useState({ x: 0, y: 0 });
   const [reducedMotion, setReducedMotion] = useState(false);
-  const [webglReady, setWebglReady] = useState(true);
 
   useEffect(() => {
     const raf = requestAnimationFrame(() => {
-      setIsMobile(window.innerWidth < 768);
-      const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-      setReducedMotion(mq.matches);
-
-      // Check WebGL availability cleanly
-      try {
-        const canvas = document.createElement("canvas");
-        const gl =
-          canvas.getContext("webgl") || canvas.getContext("experimental-webgl");
-        if (!gl) setWebglReady(false);
-      } catch {
-        setWebglReady(false);
-      }
+      setReducedMotion(
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      );
     });
-
-    const onResize = () => setIsMobile(window.innerWidth < 768);
-    window.addEventListener("resize", onResize, { passive: true });
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("resize", onResize);
-    };
+    return () => cancelAnimationFrame(raf);
   }, []);
 
   useEffect(() => {
     const onPointerMove = (e: PointerEvent) => {
-      if (isMobile) return;
-      pointerRef.current.x = (e.clientX / window.innerWidth - 0.5) * 2;
-      pointerRef.current.y = -(e.clientY / window.innerHeight - 0.5) * 2;
+      if (window.innerWidth < 768 || reducedMotion) return;
+      setPointer({
+        x: (e.clientX / window.innerWidth - 0.5) * 2,
+        y: (e.clientY / window.innerHeight - 0.5) * 2,
+      });
     };
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     return () => window.removeEventListener("pointermove", onPointerMove);
-  }, [isMobile]);
+  }, [reducedMotion]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -173,12 +147,10 @@ export function CinematicHeroAndStory({
         trigger: container,
         start: "top top",
         end: "bottom bottom",
-        scrub: 0.45,
+        scrub: 0.35,
         onUpdate: (self) => {
           const p = self.progress;
-          scrollProgressRef.current = p;
 
-          // Map p (0..1) across Hero (-1) + 6 scenes (0..5)
           if (p < 0.12) {
             setActiveScene(-1);
           } else {
@@ -187,6 +159,46 @@ export function CinematicHeroAndStory({
               Math.floor(((p - 0.12) / 0.88) * SCENES.length)
             );
             setActiveScene(idx);
+          }
+
+          // Smooth visual choreography across 0..1
+          const s1 = bell(0.1, 0.16, 0.24, 0.3, p); // Scene 01: Sponge
+          const s2 = bell(0.24, 0.3, 0.4, 0.46, p); // Scene 02: Exploded Layers
+          const s3 = bell(0.42, 0.48, 0.56, 0.62, p); // Scene 03: Chocolate Dream
+          const s5 = bell(0.73, 0.78, 0.88, 0.93, p); // Scene 05: Sliced Cake
+          const wholeWeight = Math.max(0, 1 - Math.max(s1, s2, s5));
+
+          if (heroCakeRef.current) {
+            const scale = 0.95 + wholeWeight * 0.12 + s3 * 0.08;
+            const rotY = p * 45;
+            heroCakeRef.current.style.opacity = String(wholeWeight);
+            heroCakeRef.current.style.transform = `perspective(1200px) scale(${scale}) rotateY(${rotY % 18 - 9}deg)`;
+          }
+
+          if (spongeRef.current) {
+            spongeRef.current.style.opacity = String(s1);
+            spongeRef.current.style.transform = `scale(${0.88 + s1 * 0.18}) translateY(${(1 - s1) * 24}px)`;
+          }
+
+          if (layersGroupRef.current) {
+            layersGroupRef.current.style.opacity = String(s2);
+          }
+          if (layerBaseRef.current) {
+            layerBaseRef.current.style.transform = `translateY(${s2 * 88}px) scale(${0.92 + s2 * 0.08})`;
+          }
+          if (layerCreamRef.current) {
+            layerCreamRef.current.style.transform = `translateY(${s2 * 22}px) translateX(${s2 * -14}px) scale(${0.92 + s2 * 0.08})`;
+          }
+          if (layerChocRef.current) {
+            layerChocRef.current.style.transform = `translateY(${s2 * -36}px) translateX(${s2 * 14}px) scale(${0.92 + s2 * 0.08})`;
+          }
+          if (layerTopRef.current) {
+            layerTopRef.current.style.transform = `translateY(${s2 * -95}px) scale(${0.92 + s2 * 0.08})`;
+          }
+
+          if (slicedCakeRef.current) {
+            slicedCakeRef.current.style.opacity = String(s5);
+            slicedCakeRef.current.style.transform = `scale(${0.9 + s5 * 0.16}) translateY(${(1 - s5) * 20}px)`;
           }
         },
       });
@@ -202,20 +214,6 @@ export function CinematicHeroAndStory({
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
   };
 
-  const fallbackCake = (
-    <div className="w-full h-full flex items-center justify-center p-8">
-      <div className="relative w-64 h-64 sm:w-80 sm:h-80 animate-pulse">
-        <Image
-          src="/images/stack/cake-top.png"
-          alt="Handcrafted 3D Cake"
-          fill
-          className="object-contain drop-shadow-[0_30px_45px_rgba(0,0,0,0.45)]"
-          priority
-        />
-      </div>
-    </div>
-  );
-
   return (
     <section
       id="home"
@@ -225,7 +223,6 @@ export function CinematicHeroAndStory({
     >
       {/* Sticky Full-Viewport Cinematic Stage */}
       <div
-        ref={bgRef}
         className="sticky top-0 h-screen w-full overflow-hidden transition-colors duration-700 ease-out"
         style={{ backgroundColor: currentBg }}
       >
@@ -236,30 +233,130 @@ export function CinematicHeroAndStory({
           style={{
             background:
               activeScene === -1 || activeScene === 2 || activeScene === 5
-                ? "radial-gradient(circle at 60% 45%, rgba(242,199,170,0.22) 0%, rgba(36,23,19,0) 62%)"
-                : "radial-gradient(circle at 60% 45%, rgba(255,249,241,0.45) 0%, rgba(255,244,230,0) 65%)",
+                ? "radial-gradient(circle at 66% 50%, rgba(242,199,170,0.22) 0%, rgba(36,23,19,0) 62%)"
+                : "radial-gradient(circle at 66% 50%, rgba(255,249,241,0.5) 0%, rgba(255,244,230,0) 65%)",
           }}
         />
 
-        {/* Continuous 3D Cake Canvas */}
-        <div className="absolute inset-0 lg:left-[24%] pointer-events-none">
-          {webglReady ? (
-            <WebGLErrorBoundary fallback={fallbackCake}>
-              <CinematicCakeCanvas
-                scrollProgressRef={scrollProgressRef}
-                pointerRef={pointerRef}
-                isMobile={isMobile}
-                reducedMotion={reducedMotion}
+        {/* Photorealistic Studio Cake Stage (Right Side on Desktop, Top-Center on Mobile) */}
+        <div
+          ref={stageRef}
+          className="absolute inset-x-0 top-16 bottom-[36%] lg:inset-y-0 lg:left-[38%] lg:right-6 flex items-center justify-center pointer-events-none"
+          style={{
+            transform: reducedMotion
+              ? undefined
+              : `translate3d(${pointer.x * 10}px, ${pointer.y * 8}px, 0)`,
+            transition: "transform 0.25s ease-out",
+          }}
+        >
+          <div className="relative w-[300px] h-[300px] sm:w-[400px] sm:h-[400px] lg:w-[520px] lg:h-[520px] flex items-center justify-center">
+            {/* Whole Signature Decorated Cake (Hero, Scene 03, Scene 04, Scene 06) */}
+            <div
+              ref={heroCakeRef}
+              className="absolute inset-0 flex items-center justify-center will-change-transform"
+              style={{ opacity: 1 }}
+            >
+              <Image
+                src="/images/stack/cake-top.png"
+                alt="Handcrafted Belgian Chocolate & Strawberry Cake"
+                fill
+                sizes="(max-width: 768px) 320px, 520px"
+                className="object-contain drop-shadow-[0_32px_48px_rgba(0,0,0,0.45)]"
+                priority
               />
-            </WebGLErrorBoundary>
-          ) : (
-            fallbackCake
-          )}
+            </div>
+
+            {/* Scene 01: Freshly Baked Moist Sponge */}
+            <div
+              ref={spongeRef}
+              className="absolute inset-0 flex items-center justify-center will-change-transform"
+              style={{ opacity: 0 }}
+            >
+              <Image
+                src="/images/stack/sponge-layer.png"
+                alt="Freshly baked moist chocolate sponge layer"
+                fill
+                sizes="(max-width: 768px) 320px, 520px"
+                className="object-contain drop-shadow-[0_28px_40px_rgba(56,32,24,0.35)]"
+              />
+            </div>
+
+            {/* Scene 02: Exploded Real Photographic Layers */}
+            <div
+              ref={layersGroupRef}
+              className="absolute inset-0 flex items-center justify-center will-change-transform"
+              style={{ opacity: 0 }}
+            >
+              <div
+                ref={layerBaseRef}
+                className="absolute w-[78%] h-[42%] will-change-transform"
+              >
+                <Image
+                  src="/images/stack/cake-base.png"
+                  alt="Bottom chocolate sponge layer"
+                  fill
+                  sizes="400px"
+                  className="object-contain drop-shadow-xl"
+                />
+              </div>
+              <div
+                ref={layerCreamRef}
+                className="absolute w-[76%] h-[38%] will-change-transform"
+              >
+                <Image
+                  src="/images/stack/cream-layer.png"
+                  alt="Whipped vanilla cream layer"
+                  fill
+                  sizes="400px"
+                  className="object-contain drop-shadow-xl"
+                />
+              </div>
+              <div
+                ref={layerChocRef}
+                className="absolute w-[74%] h-[34%] will-change-transform"
+              >
+                <Image
+                  src="/images/stack/chocolate-slab.png"
+                  alt="Belgian chocolate ganache layer"
+                  fill
+                  sizes="400px"
+                  className="object-contain drop-shadow-xl"
+                />
+              </div>
+              <div
+                ref={layerTopRef}
+                className="absolute w-[82%] h-[44%] will-change-transform"
+              >
+                <Image
+                  src="/images/stack/cake-top.png"
+                  alt="Decorated strawberry crown"
+                  fill
+                  sizes="420px"
+                  className="object-contain drop-shadow-2xl"
+                />
+              </div>
+            </div>
+
+            {/* Scene 05: Real Sliced Cake + Inner Layers + Knife */}
+            <div
+              ref={slicedCakeRef}
+              className="absolute inset-0 flex items-center justify-center will-change-transform"
+              style={{ opacity: 0 }}
+            >
+              <Image
+                src="/images/stack/sliced-cake.png"
+                alt="Sliced chocolate strawberry cake revealing inner sponge and cream layers"
+                fill
+                sizes="(max-width: 768px) 320px, 520px"
+                className="object-contain drop-shadow-[0_32px_48px_rgba(56,32,24,0.35)]"
+              />
+            </div>
+          </div>
         </div>
 
         {/* Hero Typography Overlay (activeScene === -1) */}
         <div
-          className={`relative z-10 max-w-7xl mx-auto h-full px-5 sm:px-8 lg:px-12 flex flex-col justify-end pb-14 lg:justify-center lg:pb-0 transition-all duration-500 ${
+          className={`relative z-10 max-w-7xl mx-auto h-full px-5 sm:px-8 lg:px-12 pt-24 sm:pt-28 flex flex-col justify-end pb-12 lg:justify-center lg:pb-0 transition-all duration-500 ${
             activeScene === -1
               ? "opacity-100 translate-y-0 pointer-events-auto"
               : "opacity-0 -translate-y-6 pointer-events-none absolute inset-0"
@@ -307,7 +404,7 @@ export function CinematicHeroAndStory({
           <button
             type="button"
             onClick={() => scrollTo("experience")}
-            className="hidden sm:inline-flex items-center gap-2.5 text-[#F2C7AA]/85 hover:text-[#FFF4E6] text-xs uppercase tracking-[0.2em] font-semibold mt-12 w-fit transition-colors"
+            className="hidden sm:inline-flex items-center gap-2.5 text-[#F2C7AA]/85 hover:text-[#FFF4E6] text-xs uppercase tracking-[0.2em] font-semibold mt-10 w-fit transition-colors"
           >
             <span className="w-7 h-10 rounded-full border border-[#F2C7AA]/50 flex items-start justify-center p-1.5">
               <ArrowDown className="w-3.5 h-3.5 animate-bounce" />
@@ -322,7 +419,7 @@ export function CinematicHeroAndStory({
           return (
             <div
               key={scene.id}
-              className={`absolute inset-0 z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 flex flex-col justify-end pb-14 lg:justify-center lg:pb-0 transition-all duration-500 ${
+              className={`absolute inset-0 z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pt-24 flex flex-col justify-end pb-12 lg:justify-center lg:pb-0 transition-all duration-500 ${
                 isActive
                   ? "opacity-100 translate-y-0 pointer-events-auto"
                   : "opacity-0 translate-y-6 pointer-events-none"

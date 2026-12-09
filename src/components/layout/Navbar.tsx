@@ -78,16 +78,16 @@ export function Navbar({ onOrderNow }: NavbarProps) {
               priority
             />
           </div>
-          <div className="leading-tight">
+          <div className="leading-tight shrink-0">
             <span
-              className={`block font-serif text-base sm:text-lg font-bold tracking-wider uppercase transition-colors ${
+              className={`block font-serif text-base sm:text-lg font-bold tracking-wider uppercase whitespace-nowrap transition-colors ${
                 scrolled ? "text-[#382018]" : "text-[#FFF4E6]"
               }`}
             >
               The Cakeist Hestia
             </span>
             <span
-              className={`block font-script text-sm -mt-0.5 transition-colors ${
+              className={`block font-script text-sm -mt-0.5 whitespace-nowrap transition-colors ${
                 scrolled ? "text-[#C47B45]" : "text-[#F2C7AA]"
               }`}
             >
@@ -97,12 +97,12 @@ export function Navbar({ onOrderNow }: NavbarProps) {
         </Link>
 
         {/* Center Nav Links */}
-        <nav className="hidden lg:flex items-center gap-6">
+        <nav className="hidden lg:flex items-center gap-5 xl:gap-6 shrink-0">
           {NAV_LINKS.map((link) => (
             <a
               key={link.href}
               href={link.href}
-              className={`text-xs font-semibold uppercase tracking-[0.14em] relative py-1 transition-colors after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[1.5px] after:bg-[#C47B45] hover:after:w-full after:transition-all ${
+              className={`text-[11px] xl:text-xs font-semibold uppercase tracking-[0.12em] whitespace-nowrap relative py-1 transition-colors after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[1.5px] after:bg-[#C47B45] hover:after:w-full after:transition-all ${
                 scrolled
                   ? "text-[#382018]/85 hover:text-[#382018]"
                   : "text-[#FFF4E6]/85 hover:text-[#FFF4E6]"
@@ -181,7 +181,7 @@ export function Navbar({ onOrderNow }: NavbarProps) {
           <button
             type="button"
             onClick={onOrderNow}
-            className={`hidden sm:inline-flex items-center justify-center px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all shadow-sm ${
+            className={`hidden sm:inline-flex items-center justify-center px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider whitespace-nowrap shrink-0 transition-all shadow-sm ${
               scrolled
                 ? "bg-[#382018] text-[#FFF4E6] hover:bg-[#241713]"
                 : "bg-[#FFF4E6] text-[#241713] hover:bg-[#F2C7AA]"
