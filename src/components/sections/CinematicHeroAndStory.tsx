@@ -260,7 +260,7 @@ export function CinematicHeroAndStory({
       id="home"
       ref={containerRef}
       className="relative w-full"
-      style={{ height: "460vh" }}
+      style={{ height: "360vh" }}
     >
       {/* Sticky Full-Viewport 3D Cake Stage */}
       <div
@@ -328,23 +328,23 @@ export function CinematicHeroAndStory({
           return (
             <div
               key={scene.id}
-              className={`absolute inset-0 z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pt-24 pb-10 flex flex-col justify-between pointer-events-none transition-all duration-500 ${
+              className={`absolute inset-0 z-10 max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-20 sm:pt-24 pb-8 sm:pb-10 flex flex-col justify-between pointer-events-none transition-all duration-500 ${
                 isActive
                   ? "opacity-100 translate-y-0"
                   : "opacity-0 translate-y-4"
               }`}
             >
               {/* Top-Left Editorial Heading + Top-Right Description */}
-              <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
-                <div className="max-w-md">
+              <div className="flex flex-col md:flex-row md:items-start justify-between gap-2 sm:gap-4">
+                <div className="max-w-xs sm:max-w-md">
                   <p
-                    className="text-[11px] font-bold uppercase tracking-[0.24em] mb-2"
+                    className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.22em] mb-1.5"
                     style={{ color: scene.accentColor }}
                   >
                     {scene.eyebrow}
                   </p>
                   <h2
-                    className="font-serif text-3xl sm:text-5xl lg:text-6xl font-bold leading-[1.02] tracking-tight uppercase"
+                    className="font-serif text-2xl sm:text-5xl lg:text-6xl font-bold leading-[1.04] tracking-tight uppercase"
                     style={{ color: scene.textColor }}
                   >
                     {scene.heading}

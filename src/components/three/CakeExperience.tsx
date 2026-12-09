@@ -328,21 +328,23 @@ function CakeModel({
     const sliceOut = bell(0.82, 0.86, 0.92, 0.96, p);
     const particleFade = 1 - smoothstep(0.9, 0.98, p);
 
-    // Camera choreography (always centered on the cake, clear of navbar)
-    const baseZ = isMobile ? 6.1 : 5.15;
+    // Camera choreography (mobile-safe framing so cake never clips or overlaps top text)
+    const baseZ = isMobile ? 7.4 : 5.15;
     const targetCamZ =
       baseZ -
-      smoothstep(0.04, 0.2, p) * 0.35 +
+      smoothstep(0.04, 0.2, p) * 0.4 +
       explodeWeight * 0.85 -
       bell(0.39, 0.44, 0.5, 0.54, p) * 0.45 -
       sliceOut * 0.75 +
-      smoothstep(0.92, 1.0, p) * 0.35;
+      smoothstep(0.9, 1.0, p) * 0.6;
     const targetCamY =
-      1.68 +
-      explodeWeight * 0.45 +
-      sliceOut * 0.18 +
-      pointerRef.current.y * 0.22;
-    const targetCamX = pointerRef.current.x * 0.3;
+      (isMobile ? 1.85 : 1.65) +
+      explodeWeight * 0.42 +
+      sliceOut * 0.16 +
+      pointerRef.current.y * 0.2;
+    const targetCamX =
+      (isMobile ? 0 : Math.sin(p * Math.PI * 2) * 0.28) +
+      pointerRef.current.x * 0.28;
 
     const cam = state.camera;
     cam.position.set(
@@ -350,11 +352,27 @@ function CakeModel({
       THREE.MathUtils.lerp(cam.position.y, targetCamY, dt * 4),
       THREE.MathUtils.lerp(cam.position.z, targetCamZ, dt * 4)
     );
-    cam.lookAt(0, 0.05, sliceOut * 0.35);
+    cam.lookAt(0, isMobile ? -0.15 : 0.05, sliceOut * 0.35);
 
     if (rootRef.current) {
       rootRef.current.scale.setScalar(
         THREE.MathUtils.lerp(rootRef.current.scale.x, heroScale, dt * 6)
+      );
+
+      // Move cake dynamically WITH scroll: gentle vertical travel + exit upward at end of Scene 07
+      const exitLift = smoothstep(0.9, 1.0, p) * 1.45;
+      const mobileDrop = isMobile ? -0.28 : 0;
+      const targetPosY = mobileDrop + Math.sin(p * Math.PI * 3) * 0.14 + exitLift;
+      const targetPosX = isMobile ? 0 : Math.sin(p * Math.PI * 2) * 0.22;
+      rootRef.current.position.y = THREE.MathUtils.lerp(
+        rootRef.current.position.y,
+        targetPosY,
+        dt * 5
+      );
+      rootRef.current.position.x = THREE.MathUtils.lerp(
+        rootRef.current.position.x,
+        targetPosX,
+        dt * 5
       );
 
       const idleSpin = reducedMotion ? 0 : t * 0.18;
@@ -739,7 +757,7 @@ export function CakeExperience(
     <Canvas
       shadows
       dpr={props.isMobile ? [1, 1.25] : [1, 1.65]}
-      camera={{ position: [0, 1.25, props.isMobile ? 5.9 : 4.85], fov: props.isMobile ? 42 : 34 }}
+      camera={{ position: [0, props.isMobile ? 1.85 : 1.65, props.isMobile ? 7.4 : 5.15], fov: props.isMobile ? 44 : 34 }}
       gl={{ antialias: true, powerPreference: "high-performance", alpha: true }}
       className="w-full h-full"
     >
