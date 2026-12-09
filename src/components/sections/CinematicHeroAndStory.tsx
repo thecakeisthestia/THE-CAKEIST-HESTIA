@@ -260,7 +260,7 @@ export function CinematicHeroAndStory({
       id="home"
       ref={containerRef}
       className="relative w-full"
-      style={{ height: "720vh" }}
+      style={{ height: "460vh" }}
     >
       {/* Sticky Full-Viewport 3D Cake Stage */}
       <div

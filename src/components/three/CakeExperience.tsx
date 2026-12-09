@@ -309,40 +309,40 @@ function CakeModel({
     const dt = Math.min(delta, 0.05);
 
     // Timeline segments:
-    // 0.00 - 0.12: Hero (scale 0.7 -> 1.0, spotlight)
-    // 0.12 - 0.25: Scene 01 - Rotating Cake ("THE ART OF BAKING.")
-    // 0.25 - 0.39: Scene 02 - Exploded Cake ("BUILT WITH LOVE, LAYER BY LAYER.")
-    // 0.39 - 0.52: Scene 03 - Cream Application ("EVERY DETAIL MATTERS.")
-    // 0.52 - 0.65: Scene 04 - Chocolate Dripping ("PURE CHOCOLATE PERFECTION.")
-    // 0.65 - 0.78: Scene 05 - Strawberry Decoration ("DECORATED WITH PASSION.")
-    // 0.78 - 0.90: Scene 06 - Realistic Cake Cutting ("ONE SLICE. ENDLESS HAPPINESS.")
-    // 0.90 - 1.00: Scene 07 - Final Masterpiece ("MADE FOR YOUR SWEETEST MOMENTS.")
+    // 0.00 - 0.12: Hero (full masterpiece scales 0.78 -> 1.0)
+    // 0.12 - 0.24: Scene 01 - Rotating Baked Sponge ("THE ART OF BAKING.")
+    // 0.24 - 0.38: Scene 02 - Exploded Cake ("BUILT WITH LOVE, LAYER BY LAYER.")
+    // 0.38 - 0.52: Scene 03 - Cream Application ("EVERY DETAIL MATTERS.")
+    // 0.52 - 0.66: Scene 04 - Chocolate Dripping ("PURE CHOCOLATE PERFECTION.")
+    // 0.66 - 0.80: Scene 05 - Strawberry Decoration ("DECORATED WITH PASSION.")
+    // 0.80 - 0.92: Scene 06 - Realistic Cake Cutting ("ONE SLICE. ENDLESS HAPPINESS.")
+    // 0.92 - 1.00: Scene 07 - Final Masterpiece ("MADE FOR YOUR SWEETEST MOMENTS.")
 
-    const heroScale = 0.74 + smoothstep(0.0, 0.09, p) * 0.26;
-    const explodeWeight = bell(0.23, 0.29, 0.35, 0.41, p);
-    // Outer buttercream hides cleanly during explode so 5 layers show clearly, then animates on in Scene 03+
-    const creamVisible = p < 0.22 ? 1 : smoothstep(0.39, 0.48, p);
-    const glazeProgress = p < 0.22 ? 1 : smoothstep(0.51, 0.6, p);
-    const berryProgress = p < 0.22 ? 1 : smoothstep(0.64, 0.74, p);
-    const knifeWeight = bell(0.77, 0.82, 0.87, 0.91, p);
-    const sliceOut = bell(0.8, 0.85, 0.91, 0.96, p);
+    const heroScale = (0.78 + smoothstep(0.0, 0.08, p) * 0.22) * 0.88;
+    const explodeWeight = bell(0.22, 0.28, 0.34, 0.4, p);
+    // Hero (p < 0.11) shows full decorated cake; Scene 01-02 reveal baked sponge & 5 layers; Scene 03+ builds back up!
+    const creamVisible = p < 0.1 ? 1 : smoothstep(0.38, 0.47, p);
+    const glazeProgress = p < 0.1 ? 1 : smoothstep(0.51, 0.6, p);
+    const berryProgress = p < 0.1 ? 1 : smoothstep(0.65, 0.75, p);
+    const knifeWeight = bell(0.79, 0.83, 0.88, 0.92, p);
+    const sliceOut = bell(0.82, 0.86, 0.92, 0.96, p);
     const particleFade = 1 - smoothstep(0.9, 0.98, p);
 
-    // Camera choreography (always centered on the cake!)
-    const baseZ = isMobile ? 5.9 : 4.85;
+    // Camera choreography (always centered on the cake, clear of navbar)
+    const baseZ = isMobile ? 6.1 : 5.15;
     const targetCamZ =
       baseZ -
-      smoothstep(0.04, 0.22, p) * 0.45 +
-      explodeWeight * 0.7 -
-      bell(0.4, 0.45, 0.5, 0.55, p) * 0.55 -
-      sliceOut * 0.85 +
-      smoothstep(0.9, 1.0, p) * 0.4;
+      smoothstep(0.04, 0.2, p) * 0.35 +
+      explodeWeight * 0.85 -
+      bell(0.39, 0.44, 0.5, 0.54, p) * 0.45 -
+      sliceOut * 0.75 +
+      smoothstep(0.92, 1.0, p) * 0.35;
     const targetCamY =
-      1.25 +
-      explodeWeight * 0.35 +
-      sliceOut * 0.15 +
+      1.68 +
+      explodeWeight * 0.45 +
+      sliceOut * 0.18 +
       pointerRef.current.y * 0.22;
-    const targetCamX = pointerRef.current.x * 0.32;
+    const targetCamX = pointerRef.current.x * 0.3;
 
     const cam = state.camera;
     cam.position.set(
@@ -470,7 +470,7 @@ function CakeModel({
 
   return (
     <group ref={rootRef} position={[0, 0.04, 0]}>
-      {/* Ceramic Pedestal Plate */}
+      {/* Ceramic Pedestal Plate (clean, no vertical ring) */}
       <group position={[0, -0.76, 0]}>
         <mesh receiveShadow castShadow>
           <cylinderGeometry args={[2.02, 1.5, 0.1, 56]} />
@@ -481,10 +481,6 @@ function CakeModel({
             clearcoat={0.95}
             clearcoatRoughness={0.06}
           />
-        </mesh>
-        <mesh position={[0, 0.05, 0]}>
-          <torusGeometry args={[1.95, 0.025, 12, 56]} />
-          <meshStandardMaterial color="#C47B45" metalness={0.7} roughness={0.22} />
         </mesh>
       </group>
 
@@ -576,8 +572,8 @@ function CakeModel({
           <CreamRosette
             key={idx}
             textures={textures}
-            position={[tgt.tx, 0.56, tgt.tz]}
-            scale={1.05}
+            position={[tgt.tx, 0.58, tgt.tz]}
+            scale={1.32}
           />
         ))}
       </group>
@@ -589,11 +585,11 @@ function CakeModel({
           height={0.08}
           showCutFaces={false}
           materialProps={{
-            color: "#1B0C07",
-            roughness: 0.08,
-            metalness: 0.06,
+            color: "#3A1C12",
+            roughness: 0.12,
+            metalness: 0.05,
             clearcoat: 1.0,
-            clearcoatRoughness: 0.05,
+            clearcoatRoughness: 0.06,
           }}
         />
         {dripSeeds.map((d, idx) => (
@@ -601,19 +597,19 @@ function CakeModel({
             <mesh castShadow>
               <cylinderGeometry args={[0.042, 0.028, d.len, 10]} />
               <meshPhysicalMaterial
-                color="#1B0C07"
-                roughness={0.07}
+                color="#3A1C12"
+                roughness={0.1}
                 clearcoat={1}
-                clearcoatRoughness={0.05}
+                clearcoatRoughness={0.06}
               />
             </mesh>
             <mesh position={[0, -d.len / 2, 0]}>
               <sphereGeometry args={[0.04, 10, 10]} />
               <meshPhysicalMaterial
-                color="#1B0C07"
-                roughness={0.07}
+                color="#3A1C12"
+                roughness={0.1}
                 clearcoat={1}
-                clearcoatRoughness={0.05}
+                clearcoatRoughness={0.06}
               />
             </mesh>
           </group>
@@ -685,17 +681,17 @@ function CakeModel({
             isSlice
             showCutFaces={false}
             materialProps={{
-              color: "#1B0C07",
-              roughness: 0.08,
+              color: "#3A1C12",
+              roughness: 0.12,
               clearcoat: 1.0,
-              clearcoatRoughness: 0.05,
+              clearcoatRoughness: 0.06,
             }}
           />
         </group>
         <CreamRosette
           textures={textures}
-          position={[0, 0.56, CAKE_RADIUS * 0.7]}
-          scale={1.05}
+          position={[0, 0.58, CAKE_RADIUS * 0.7]}
+          scale={1.32}
         />
         <RealisticStrawberry
           textures={textures}
@@ -716,31 +712,18 @@ function CakeModel({
         </mesh>
       </group>
 
-      {/* Floating Cocoa, Flour & Berry Particles */}
+      {/* Subtle Fine Cocoa & Flour Dust Motes */}
       <group ref={particlesRef}>
         {particleSeeds.map((seed, i) => {
           const x = Math.sin(seed.a) * seed.r;
           const z = Math.cos(seed.a) * seed.r;
-          if (seed.kind === 0) {
-            return (
-              <mesh key={i} position={[x, seed.y, z]} rotation={[i * 0.5, i * 0.8, 0]}>
-                <boxGeometry args={[0.085, 0.05, 0.085]} />
-                <meshPhysicalMaterial color="#24120B" roughness={0.2} clearcoat={0.8} />
-              </mesh>
-            );
-          }
-          if (seed.kind === 1) {
-            return (
-              <mesh key={i} position={[x, seed.y, z]}>
-                <sphereGeometry args={[0.04, 8, 8]} />
-                <meshStandardMaterial color="#FFF4E6" roughness={0.8} />
-              </mesh>
-            );
-          }
           return (
             <mesh key={i} position={[x, seed.y, z]}>
-              <sphereGeometry args={[0.05, 8, 8]} />
-              <meshStandardMaterial color="#E9A1B0" roughness={0.4} />
+              <sphereGeometry args={[0.018, 8, 8]} />
+              <meshStandardMaterial
+                color={seed.kind === 0 ? "#C47B45" : "#FFF4E6"}
+                roughness={0.6}
+              />
             </mesh>
           );
         })}
