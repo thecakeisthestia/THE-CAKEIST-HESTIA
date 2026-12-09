@@ -7,7 +7,6 @@ import type { Product } from "@/types/database";
 import { LuxuryLoader } from "@/components/ui/LuxuryLoader";
 import { Navbar } from "@/components/layout/Navbar";
 import { HeroSection } from "@/components/hero/HeroSection";
-import { CakeStoryScroll } from "@/components/sections/CakeStoryScroll";
 import { ProductCatalog } from "@/components/products/ProductCatalog";
 import { ProductDetailModal } from "@/components/products/ProductDetailModal";
 import { CustomCakeBuilder } from "@/components/customizer/CustomCakeBuilder";
@@ -60,8 +59,6 @@ export function StorefrontClient({ data }: { data: StorefrontData }) {
         )}
 
         <HeroSection hero={data.settings.hero} onOrderNow={handleOrderNow} />
-
-        <CakeStoryScroll />
 
         <ProductCatalog
           products={data.products}
