@@ -38,9 +38,12 @@ export function CustomCakeBuilder() {
   const [deliveryDate, setDeliveryDate] = useState("");
 
   useEffect(() => {
-    const today = new Date().toISOString().split("T")[0];
-    setMinDate(today);
-    setDeliveryDate((prev) => prev || today);
+    const id = setTimeout(() => {
+      const today = new Date().toISOString().split("T")[0];
+      setMinDate(today);
+      setDeliveryDate((prev) => prev || today);
+    }, 0);
+    return () => clearTimeout(id);
   }, []);
   const [deliveryTime, setDeliveryTime] = useState(TIME_SLOTS[1]);
   const [cakeWeight, setCakeWeight] = useState("1 kg");
@@ -278,10 +281,10 @@ export function CustomCakeBuilder() {
           <p className="font-script text-3xl text-[#D9A08C] mb-1">
             Share Your Dream Design
           </p>
-          <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-[#5C352A] mb-3">
-            Customise Your Cake Order
+          <h2 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold text-[#382018] mb-3 uppercase tracking-tight">
+            YOUR CAKE. YOUR CREATION.
           </h2>
-          <p className="text-sm sm:text-base text-[#5C352A]/75">
+          <p className="text-sm sm:text-base text-[#382018]/75">
             Upload reference cake pictures, record a voice note, or type your
             suggestions — your request goes straight to our kitchen and WhatsApp!
           </p>

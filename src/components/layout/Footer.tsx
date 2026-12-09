@@ -36,9 +36,9 @@ export function Footer({ contact }: { contact: ContactSettings }) {
   const waNumber = cleanPhone.startsWith("91") ? cleanPhone : `91${cleanPhone}`;
 
   return (
-    <footer className="bg-[#5C352A] text-[#FFF7EB] pt-14 pb-8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-[#FFF7EB]/15">
+    <footer className="bg-[#241713] text-[#FFF4E6] pt-16 pb-8 border-t border-[#C47B45]/20">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-[#FFF4E6]/15">
           {/* Brand */}
           <div className="md:col-span-5 space-y-4">
             <div className="flex items-center gap-3">

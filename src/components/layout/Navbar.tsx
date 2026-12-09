@@ -14,9 +14,9 @@ interface NavbarProps {
 
 const NAV_LINKS = [
   { label: "Home", href: "#home" },
+  { label: "The Experience", href: "#experience" },
   { label: "Our Cakes", href: "#cakes" },
-  { label: "Customise Order", href: "#customise" },
-  { label: "About Us", href: "#about" },
+  { label: "Our Story", href: "#about" },
   { label: "Gallery", href: "#gallery" },
   { label: "Contact", href: "#contact" },
 ];
@@ -33,7 +33,7 @@ export function Navbar({ onOrderNow }: NavbarProps) {
 
   useEffect(() => {
     const onScroll = () => {
-      setScrolled(window.scrollY > 36);
+      setScrolled(window.scrollY > 40);
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -59,42 +59,54 @@ export function Navbar({ onOrderNow }: NavbarProps) {
 
   return (
     <header
-      className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
+      className={`fixed top-0 inset-x-0 z-50 transition-all duration-500 ${
         scrolled
-          ? "bg-[#FFF7EB]/92 backdrop-blur-md shadow-md shadow-[#5C352A]/5 border-b border-[#F7C8D8]/60 py-2.5"
-          : "bg-transparent py-4"
+          ? "bg-[#FFF9F1]/92 backdrop-blur-md shadow-sm shadow-[#382018]/10 border-b border-[#C47B45]/20 py-2.5"
+          : "bg-gradient-to-b from-[#241713]/70 to-transparent py-4"
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
         {/* Brand Logo */}
         <Link href="#home" className="flex items-center gap-3 group">
-          <div className="relative w-11 h-11 sm:w-12 sm:h-12 rounded-full overflow-hidden border-2 border-[#D9A08C] shadow-sm group-hover:scale-105 transition-transform">
+          <div className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-full overflow-hidden border border-[#C47B45]/60 shadow-sm group-hover:scale-105 transition-transform">
             <Image
               src="/images/logo.png"
               alt="The Cakeist Hestia Logo"
               fill
-              sizes="48px"
+              sizes="44px"
               className="object-cover"
               priority
             />
           </div>
           <div className="leading-tight">
-            <span className="block font-serif text-lg sm:text-xl font-bold text-[#5C352A] tracking-tight">
+            <span
+              className={`block font-serif text-base sm:text-lg font-bold tracking-wider uppercase transition-colors ${
+                scrolled ? "text-[#382018]" : "text-[#FFF4E6]"
+              }`}
+            >
               The Cakeist Hestia
             </span>
-            <span className="block font-script text-sm text-[#D9A08C] -mt-0.5">
-              Every Cake Tells a Sweet Story
+            <span
+              className={`block font-script text-sm -mt-0.5 transition-colors ${
+                scrolled ? "text-[#C47B45]" : "text-[#F2C7AA]"
+              }`}
+            >
+              Handcrafted in Madurai
             </span>
           </div>
         </Link>
 
-        {/* Desktop Nav Links */}
-        <nav className="hidden md:flex items-center gap-7">
+        {/* Center Nav Links */}
+        <nav className="hidden lg:flex items-center gap-6">
           {NAV_LINKS.map((link) => (
             <a
               key={link.href}
               href={link.href}
-              className="text-sm font-medium text-[#5C352A]/85 hover:text-[#5C352A] relative py-1 transition-colors after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:bg-[#D9A08C] hover:after:w-full after:transition-all"
+              className={`text-xs font-semibold uppercase tracking-[0.14em] relative py-1 transition-colors after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[1.5px] after:bg-[#C47B45] hover:after:w-full after:transition-all ${
+                scrolled
+                  ? "text-[#382018]/85 hover:text-[#382018]"
+                  : "text-[#FFF4E6]/85 hover:text-[#FFF4E6]"
+              }`}
             >
               {link.label}
             </a>
@@ -102,18 +114,22 @@ export function Navbar({ onOrderNow }: NavbarProps) {
         </nav>
 
         {/* Right Actions */}
-        <div className="flex items-center gap-2.5 sm:gap-3">
+        <div className="flex items-center gap-2 sm:gap-2.5">
           <motion.button
             type="button"
             onClick={() => setIsCartOpen(true)}
             animate={justAddedPulse ? { scale: [1, 1.22, 1] } : {}}
             transition={{ duration: 0.35 }}
-            aria-label="Open shopping cart"
-            className="relative p-2.5 rounded-full bg-white/85 hover:bg-[#FCE8EF] border border-[#F7C8D8] text-[#5C352A] shadow-sm transition-colors"
+            aria-label="Open shopping bag"
+            className={`relative p-2.5 rounded-full border transition-colors ${
+              scrolled
+                ? "bg-[#FFF4E6] hover:bg-[#F2C7AA]/30 border-[#C47B45]/30 text-[#382018]"
+                : "bg-[#FFF4E6]/10 hover:bg-[#FFF4E6]/20 border-[#FFF4E6]/25 text-[#FFF4E6]"
+            }`}
           >
-            <ShoppingBag className="w-5 h-5" />
+            <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5" />
             {totalItems > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-[#5C352A] text-[#FFF7EB] text-[11px] font-bold flex items-center justify-center shadow">
+              <span className="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-[#C47B45] text-[#FFF9F1] text-[11px] font-bold flex items-center justify-center shadow">
                 {totalItems}
               </span>
             )}
@@ -124,16 +140,24 @@ export function Navbar({ onOrderNow }: NavbarProps) {
               {authUser.role === "admin" && (
                 <Link
                   href="/admin"
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#FCE8EF] border border-[#D9A08C]/50 text-[#5C352A] text-xs font-semibold hover:bg-[#F7C8D8] transition-colors"
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border text-xs font-semibold transition-colors ${
+                    scrolled
+                      ? "bg-[#E9A1B0]/25 border-[#C47B45]/40 text-[#382018] hover:bg-[#E9A1B0]/40"
+                      : "bg-[#FFF4E6]/15 border-[#F2C7AA]/40 text-[#FFF4E6] hover:bg-[#FFF4E6]/25"
+                  }`}
                 >
-                  <ShieldCheck className="w-4 h-4 text-[#D9A08C]" />
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#C47B45]" />
                   <span>Admin</span>
                 </Link>
               )}
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white/85 border border-[#F7C8D8] text-[#5C352A] text-xs font-semibold hover:bg-[#FCE8EF] transition-colors"
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border text-xs font-semibold transition-colors ${
+                  scrolled
+                    ? "bg-[#FFF4E6] border-[#C47B45]/30 text-[#382018] hover:bg-[#F2C7AA]/30"
+                    : "bg-[#FFF4E6]/10 border-[#FFF4E6]/25 text-[#FFF4E6] hover:bg-[#FFF4E6]/20"
+                }`}
                 title="Sign out"
               >
                 <LogOut className="w-3.5 h-3.5" />
@@ -143,17 +167,25 @@ export function Navbar({ onOrderNow }: NavbarProps) {
           ) : (
             <Link
               href="/login"
-              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white/85 border border-[#F7C8D8] text-[#5C352A] text-xs font-semibold hover:bg-[#FCE8EF] transition-colors"
+              className={`hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border text-xs font-semibold transition-colors ${
+                scrolled
+                  ? "bg-[#FFF4E6] border-[#C47B45]/30 text-[#382018] hover:bg-[#F2C7AA]/30"
+                  : "bg-[#FFF4E6]/10 border-[#FFF4E6]/25 text-[#FFF4E6] hover:bg-[#FFF4E6]/20"
+              }`}
             >
               <User className="w-3.5 h-3.5" />
-              <span>Login</span>
+              <span>Sign In</span>
             </Link>
           )}
 
           <button
             type="button"
             onClick={onOrderNow}
-            className="hidden sm:inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-[#5C352A] text-[#FFF7EB] text-sm font-semibold hover:bg-[#482920] transition-colors shadow-sm"
+            className={`hidden sm:inline-flex items-center justify-center px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all shadow-sm ${
+              scrolled
+                ? "bg-[#382018] text-[#FFF4E6] hover:bg-[#241713]"
+                : "bg-[#FFF4E6] text-[#241713] hover:bg-[#F2C7AA]"
+            }`}
           >
             Order Now
           </button>
@@ -161,7 +193,11 @@ export function Navbar({ onOrderNow }: NavbarProps) {
           <button
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
-            className="md:hidden p-2.5 rounded-full bg-white/85 border border-[#F7C8D8] text-[#5C352A]"
+            className={`lg:hidden p-2.5 rounded-full border transition-colors ${
+              scrolled
+                ? "bg-[#FFF4E6] border-[#C47B45]/30 text-[#382018]"
+                : "bg-[#FFF4E6]/10 border-[#FFF4E6]/25 text-[#FFF4E6]"
+            }`}
             aria-label="Toggle navigation menu"
           >
             {mobileOpen ? (
@@ -180,7 +216,7 @@ export function Navbar({ onOrderNow }: NavbarProps) {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            className="md:hidden bg-[#FFF7EB]/98 backdrop-blur-md border-b border-[#F7C8D8] overflow-hidden"
+            className="lg:hidden bg-[#FFF9F1]/98 backdrop-blur-md border-b border-[#C47B45]/25 overflow-hidden text-[#382018]"
           >
             <div className="px-5 py-4 flex flex-col gap-3">
               {NAV_LINKS.map((link) => (
@@ -188,7 +224,7 @@ export function Navbar({ onOrderNow }: NavbarProps) {
                   key={link.href}
                   href={link.href}
                   onClick={() => setMobileOpen(false)}
-                  className="py-2 text-base font-medium text-[#5C352A] border-b border-[#F7C8D8]/40"
+                  className="py-2 text-sm font-semibold uppercase tracking-wider text-[#382018] border-b border-[#C47B45]/15"
                 >
                   {link.label}
                 </a>
@@ -199,7 +235,7 @@ export function Navbar({ onOrderNow }: NavbarProps) {
                     <Link
                       href="/admin"
                       onClick={() => setMobileOpen(false)}
-                      className="py-2 text-base font-semibold text-[#D9A08C] border-b border-[#F7C8D8]/40"
+                      className="py-2 text-sm font-semibold text-[#C47B45] border-b border-[#C47B45]/15"
                     >
                       Admin Dashboard
                     </Link>
@@ -210,7 +246,7 @@ export function Navbar({ onOrderNow }: NavbarProps) {
                       setMobileOpen(false);
                       handleSignOut();
                     }}
-                    className="py-2 text-left text-base font-medium text-[#5C352A] border-b border-[#F7C8D8]/40"
+                    className="py-2 text-left text-sm font-medium text-[#382018] border-b border-[#C47B45]/15"
                   >
                     Sign Out
                   </button>
@@ -219,9 +255,9 @@ export function Navbar({ onOrderNow }: NavbarProps) {
                 <Link
                   href="/login"
                   onClick={() => setMobileOpen(false)}
-                  className="py-2 text-base font-medium text-[#5C352A] border-b border-[#F7C8D8]/40"
+                  className="py-2 text-sm font-medium text-[#382018] border-b border-[#C47B45]/15"
                 >
-                  Login / Sign Up
+                  Account / Sign In
                 </Link>
               )}
               <button
@@ -230,7 +266,7 @@ export function Navbar({ onOrderNow }: NavbarProps) {
                   setMobileOpen(false);
                   onOrderNow();
                 }}
-                className="mt-2 w-full py-3 rounded-full bg-[#5C352A] text-[#FFF7EB] font-semibold text-sm"
+                className="mt-2 w-full py-3 rounded-full bg-[#382018] text-[#FFF4E6] font-bold uppercase tracking-wider text-xs"
               >
                 Order Now
               </button>

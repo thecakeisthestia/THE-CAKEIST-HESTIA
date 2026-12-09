@@ -44,16 +44,16 @@ export function GallerySection({
   }, [filtered, maxItems]);
 
   return (
-    <section id="gallery" className="py-20 sm:py-24 bg-[#FFF7EB]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="gallery" className="py-24 sm:py-32 bg-[#FFF4E6]">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
         <div className="text-center max-w-2xl mx-auto mb-10">
-          <p className="font-script text-3xl text-[#D9A08C] mb-1">
+          <p className="font-script text-3xl text-[#C47B45] mb-2">
             Sweet Moments
           </p>
-          <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-[#5C352A] mb-3">
-            Our Cake Gallery
+          <h2 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold text-[#382018] mb-3 uppercase tracking-tight">
+            OUR CAKE GALLERY.
           </h2>
-          <p className="text-sm sm:text-base text-[#5C352A]/75">
+          <p className="text-sm sm:text-base text-[#382018]/75">
             A peek into our custom creations, delicate piping, and celebration
             centerpieces.
           </p>

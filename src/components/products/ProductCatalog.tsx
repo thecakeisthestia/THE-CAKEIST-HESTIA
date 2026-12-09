@@ -110,24 +110,24 @@ export function ProductCatalog({
   return (
     <section
       id="cakes"
-      className="py-20 sm:py-24 bg-[#FFF7EB] relative"
+      className="py-24 sm:py-32 bg-[#FFF4E6] relative"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
         {/* Section Header */}
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.25 }}
           transition={{ duration: 0.6 }}
-          className="text-center max-w-2xl mx-auto mb-12"
+          className="text-center max-w-2xl mx-auto mb-14"
         >
-          <p className="font-script text-3xl text-[#D9A08C] mb-1">
+          <p className="font-script text-3xl text-[#C47B45] mb-2">
             Fresh From Our Oven
           </p>
-          <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-[#5C352A] mb-4">
-            Our Signature Cakes &amp; Treats
+          <h2 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold text-[#382018] mb-4 uppercase tracking-tight">
+            FIND YOUR PERFECT SLICE.
           </h2>
-          <p className="text-[#5C352A]/75 text-sm sm:text-base">
+          <p className="text-[#382018]/75 text-sm sm:text-base">
             Every creation is handcrafted to order in Madurai using pure
             ingredients, rich Belgian chocolate, and delicate buttercream.
           </p>

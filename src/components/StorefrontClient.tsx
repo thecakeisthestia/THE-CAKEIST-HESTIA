@@ -6,8 +6,7 @@ import type { StorefrontData } from "@/lib/supabase/queries";
 import type { Product } from "@/types/database";
 import { LuxuryLoader } from "@/components/ui/LuxuryLoader";
 import { Navbar } from "@/components/layout/Navbar";
-import { HeroSection } from "@/components/hero/HeroSection";
-import { CakeStackShowcase } from "@/components/sections/CakeStackShowcase";
+import { CinematicHeroAndStory } from "@/components/sections/CinematicHeroAndStory";
 import { ProductCatalog } from "@/components/products/ProductCatalog";
 import { ProductDetailModal } from "@/components/products/ProductDetailModal";
 import { CustomCakeBuilder } from "@/components/customizer/CustomCakeBuilder";
@@ -47,21 +46,19 @@ export function StorefrontClient({ data }: { data: StorefrontData }) {
     <LenisProvider>
       <motion.div
         style={{ scaleX }}
-        className="fixed top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#F7C8D8] via-[#D9A08C] to-[#5C352A] origin-left z-[70]"
+        className="fixed top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#E9A1B0] via-[#C47B45] to-[#382018] origin-left z-[70]"
       />
       <LuxuryLoader />
       <Navbar onOrderNow={handleOrderNow} />
 
       <main className="flex-1">
         {!data.settings.business.is_accepting_orders && (
-          <div className="bg-[#5C352A] text-[#FFF7EB] text-xs sm:text-sm text-center py-2.5 px-4 pt-20">
+          <div className="bg-[#382018] text-[#FFF4E6] text-xs sm:text-sm text-center py-2.5 px-4 pt-20">
             {data.settings.business.unavailable_message}
           </div>
         )}
 
-        <HeroSection hero={data.settings.hero} onOrderNow={handleOrderNow} />
-
-        <CakeStackShowcase />
+        <CinematicHeroAndStory onOrderNow={handleOrderNow} />
 
         <ProductCatalog
           products={data.products}

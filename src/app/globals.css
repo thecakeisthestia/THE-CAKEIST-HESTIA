@@ -1,20 +1,35 @@
 @import "tailwindcss";
 
 :root {
+  --warm-vanilla: #FFF4E6;
+  --chocolate-brown: #382018;
+  --caramel: #C47B45;
+  --cream-light: #FFF9F1;
+  --strawberry-pink: #E9A1B0;
+  --dark-cocoa: #241713;
+  --soft-peach: #F2C7AA;
+  /* Legacy tokens preserved for admin/secondary routes */
   --pink-primary: #F7C8D8;
   --pink-light: #FCE8EF;
-  --cream: #FFF7EB;
-  --chocolate: #5C352A;
-  --rose-gold: #D9A08C;
+  --cream: #FFF4E6;
+  --chocolate: #382018;
+  --rose-gold: #C47B45;
   --white: #FFFFFF;
 }
 
 @theme inline {
+  --color-warm-vanilla: #FFF4E6;
+  --color-chocolate-brown: #382018;
+  --color-caramel: #C47B45;
+  --color-cream-light: #FFF9F1;
+  --color-strawberry-pink: #E9A1B0;
+  --color-dark-cocoa: #241713;
+  --color-soft-peach: #F2C7AA;
   --color-pink-primary: #F7C8D8;
   --color-pink-light: #FCE8EF;
-  --color-cream: #FFF7EB;
-  --color-chocolate: #5C352A;
-  --color-rose-gold: #D9A08C;
+  --color-cream: #FFF4E6;
+  --color-chocolate: #382018;
+  --color-rose-gold: #C47B45;
   --font-serif: var(--font-playfair), Georgia, serif;
   --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
   --font-script: var(--font-script), cursive;
