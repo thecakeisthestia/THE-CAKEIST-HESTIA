@@ -67,8 +67,8 @@ export function Navbar({ onOrderNow }: NavbarProps) {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
         {/* Brand Logo */}
-        <Link href="#home" className="flex items-center gap-3 group">
-          <div className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-full overflow-hidden border border-[#C47B45]/60 shadow-sm group-hover:scale-105 transition-transform">
+        <Link href="#home" className="flex items-center gap-2 sm:gap-3 group min-w-0">
+          <div className="relative w-9 h-9 sm:w-11 sm:h-11 rounded-full overflow-hidden border border-[#C47B45]/60 shadow-sm group-hover:scale-105 transition-transform shrink-0">
             <Image
               src="/images/logo.png"
               alt="The Cakeist Hestia Logo"
@@ -80,14 +80,14 @@ export function Navbar({ onOrderNow }: NavbarProps) {
           </div>
           <div className="leading-tight shrink-0">
             <span
-              className={`block font-serif text-base sm:text-lg font-bold tracking-wider uppercase whitespace-nowrap transition-colors ${
+              className={`block font-serif text-sm sm:text-lg font-bold tracking-wider uppercase whitespace-nowrap transition-colors ${
                 scrolled ? "text-[#382018]" : "text-[#FFF4E6]"
               }`}
             >
               The Cakeist Hestia
             </span>
             <span
-              className={`block font-script text-sm -mt-0.5 whitespace-nowrap transition-colors ${
+              className={`block font-script text-xs sm:text-sm -mt-0.5 whitespace-nowrap transition-colors ${
                 scrolled ? "text-[#C47B45]" : "text-[#F2C7AA]"
               }`}
             >

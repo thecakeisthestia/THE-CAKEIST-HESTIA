@@ -338,15 +338,15 @@ function CakeModel({
     const singlePieceStage = smoothstep(0.87, 0.94, p);
     const particleFade = 1 - smoothstep(0.88, 0.97, p);
 
-    // Camera choreography (mobile-safe framing, smooth zoom into final single piece)
-    const baseZ = isMobile ? 7.4 : 5.15;
+    // Camera choreography (mobile-safe framing: update FOV dynamically so portrait phones never clip cake!)
+    const baseZ = isMobile ? 9.2 : 5.15;
     const targetCamZ =
       baseZ -
-      smoothstep(0.05, 0.25, p) * 0.35 -
-      sliceOut * 0.65 -
-      singlePieceStage * 0.65;
+      smoothstep(0.05, 0.25, p) * (isMobile ? 0.5 : 0.35) -
+      sliceOut * (isMobile ? 1.1 : 0.65) -
+      singlePieceStage * (isMobile ? 1.2 : 0.65);
     const targetCamY =
-      (isMobile ? 1.85 : 1.65) +
+      (isMobile ? 2.15 : 1.65) +
       bell(0.15, 0.3, 0.5, 0.65, p) * 0.32 -
       singlePieceStage * 0.25 +
       pointerRef.current.y * 0.2;
@@ -355,12 +355,19 @@ function CakeModel({
       pointerRef.current.x * 0.26;
 
     const cam = state.camera;
+    if (cam instanceof THREE.PerspectiveCamera) {
+      const targetFov = isMobile ? 54 : 34;
+      if (Math.abs(cam.fov - targetFov) > 0.1) {
+        cam.fov = targetFov;
+        cam.updateProjectionMatrix();
+      }
+    }
     cam.position.set(
       THREE.MathUtils.lerp(cam.position.x, targetCamX, dt * 4),
       THREE.MathUtils.lerp(cam.position.y, targetCamY, dt * 4),
       THREE.MathUtils.lerp(cam.position.z, targetCamZ, dt * 4)
     );
-    cam.lookAt(0, isMobile ? -0.15 : 0.02, 0);
+    cam.lookAt(0, isMobile ? -0.35 : 0.02, 0);
 
     if (rootRef.current) {
       rootRef.current.scale.setScalar(
@@ -793,7 +800,7 @@ export function CakeExperience(
     <Canvas
       shadows
       dpr={props.isMobile ? [1, 1.25] : [1, 1.65]}
-      camera={{ position: [0, props.isMobile ? 1.85 : 1.65, props.isMobile ? 7.4 : 5.15], fov: props.isMobile ? 44 : 34 }}
+      camera={{ position: [0, props.isMobile ? 2.15 : 1.65, props.isMobile ? 9.2 : 5.15], fov: props.isMobile ? 54 : 34 }}
       gl={{ antialias: true, powerPreference: "high-performance", alpha: true }}
       className="w-full h-full"
     >

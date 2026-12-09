@@ -304,7 +304,7 @@ export function CinematicHeroAndStory({
           return (
             <div
               key={scene.id}
-              className={`absolute inset-0 z-10 max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-20 sm:pt-24 pb-8 sm:pb-10 flex flex-col justify-between pointer-events-none transition-all duration-500 ${
+              className={`absolute inset-0 z-10 max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-20 sm:pt-24 pb-20 sm:pb-10 flex flex-col justify-between pointer-events-none transition-all duration-500 ${
                 isActive
                   ? "opacity-100 translate-y-0"
                   : "opacity-0 translate-y-4"
