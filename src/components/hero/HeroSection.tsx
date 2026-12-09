@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, ShoppingBag } from "lucide-react";
+import { ArrowRight, ShoppingBag, ChevronDown } from "lucide-react";
 import type { HeroSettings } from "@/types/database";
 
 interface HeroSectionProps {
@@ -103,6 +103,18 @@ export function HeroSection({ hero, onOrderNow }: HeroSectionProps) {
           </div>
         </motion.div>
       </div>
+
+      {/* Subtle Scroll Indicator */}
+      <motion.a
+        href="#cakes"
+        aria-label="Scroll down"
+        animate={reducedMotion ? undefined : { y: [0, 8, 0] }}
+        transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+        className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 inline-flex flex-col items-center gap-1 text-[11px] font-semibold tracking-widest uppercase text-[#5C352A]/70 hover:text-[#5C352A]"
+      >
+        <span>Scroll</span>
+        <ChevronDown className="w-4 h-4" />
+      </motion.a>
     </section>
   );
 }

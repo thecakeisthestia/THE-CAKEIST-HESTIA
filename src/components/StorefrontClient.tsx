@@ -12,11 +12,13 @@ import { ProductCatalog } from "@/components/products/ProductCatalog";
 import { ProductDetailModal } from "@/components/products/ProductDetailModal";
 import { CustomCakeBuilder } from "@/components/customizer/CustomCakeBuilder";
 import { AboutSection } from "@/components/sections/AboutSection";
+import { WhyChooseUsSection } from "@/components/sections/WhyChooseUsSection";
 import { GallerySection } from "@/components/sections/GallerySection";
 import { ReviewsSection } from "@/components/sections/ReviewsSection";
 import { ContactSection } from "@/components/sections/ContactSection";
 import { Footer } from "@/components/layout/Footer";
 import { FloatingWhatsApp } from "@/components/ui/FloatingWhatsApp";
+import { LenisProvider } from "@/components/ui/LenisProvider";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { CheckoutModal } from "@/components/cart/CheckoutModal";
 import { useCart } from "@/components/cart/CartContext";
@@ -42,7 +44,7 @@ export function StorefrontClient({ data }: { data: StorefrontData }) {
   };
 
   return (
-    <>
+    <LenisProvider>
       <motion.div
         style={{ scaleX }}
         className="fixed top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#F7C8D8] via-[#D9A08C] to-[#5C352A] origin-left z-[70]"
@@ -76,6 +78,8 @@ export function StorefrontClient({ data }: { data: StorefrontData }) {
           contact={data.settings.contact}
         />
 
+        <WhyChooseUsSection />
+
         <GallerySection
           items={data.gallery}
           maxItems={8}
@@ -107,6 +111,6 @@ export function StorefrontClient({ data }: { data: StorefrontData }) {
         onClose={() => setIsCheckoutOpen(false)}
         business={data.settings.business}
       />
-    </>
+    </LenisProvider>
   );
 }

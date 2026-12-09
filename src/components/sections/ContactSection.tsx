@@ -144,6 +144,19 @@ export function ContactSection({ contact }: { contact: ContactSettings }) {
                 </div>
               </a>
 
+              <div className="rounded-2xl overflow-hidden border border-[#F7C8D8] shadow-sm bg-white h-48">
+                <iframe
+                  title="The Cakeist Hestia Madurai Location"
+                  src={`https://maps.google.com/maps?q=${encodeURIComponent(
+                    contact.location ||
+                      "186, Marudhu Pandiyar Nagar, 7th Street, Road, Theppakulam, Chinna Anuppanadi, Madurai, Tamil Nadu 625020"
+                  )}&t=&z=15&ie=UTF8&iwloc=&output=embed`}
+                  className="w-full h-full border-0"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                />
+              </div>
+
               <div className="flex items-center gap-3 pt-1">
                 <a
                   href={

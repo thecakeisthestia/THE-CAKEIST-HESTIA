@@ -5,8 +5,15 @@ import Image from "next/image";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { motion } from "framer-motion";
-import { Star, MessageSquareHeart, Send, Loader2 } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  Star,
+  MessageSquareHeart,
+  Send,
+  Loader2,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
 import type { Review } from "@/types/database";
 import { useToast } from "@/components/ui/ToastProvider";
 
@@ -25,6 +32,7 @@ export function ReviewsSection({ reviews }: { reviews: Review[] }) {
   const { showToast } = useToast();
   const [submitting, setSubmitting] = useState(false);
   const [selectedRating, setSelectedRating] = useState(5);
+  const [carouselIdx, setCarouselIdx] = useState(0);
 
   const {
     register,
@@ -86,51 +94,96 @@ export function ReviewsSection({ reviews }: { reviews: Review[] }) {
           </p>
         </div>
 
-        {/* Approved Reviews Grid */}
+        {/* Approved Reviews Carousel */}
         {reviews.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-14">
-            {reviews.map((rev, idx) => (
-              <motion.div
-                key={rev.id}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.4, delay: idx * 0.06 }}
-                className="rounded-3xl bg-white p-6 border border-[#F7C8D8] shadow-sm flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-center gap-1 mb-3">
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <Star
-                        key={i}
-                        className={`w-4 h-4 ${
-                          i < rev.rating
-                            ? "text-[#D9A08C] fill-[#D9A08C]"
-                            : "text-stone-300"
-                        }`}
-                      />
-                    ))}
-                  </div>
-                  <p className="text-sm text-[#5C352A]/85 leading-relaxed mb-4 italic">
-                    &ldquo;{rev.review_text}&rdquo;
-                  </p>
-                  {rev.image_url && (
-                    <div className="relative h-36 w-full rounded-2xl overflow-hidden mb-4">
-                      <Image
-                        src={rev.image_url}
-                        alt={`Cake review by ${rev.customer_name}`}
-                        fill
-                        sizes="360px"
-                        className="object-cover"
-                      />
+          <div className="max-w-3xl mx-auto mb-14 relative">
+            <AnimatePresence mode="wait">
+              {(() => {
+                const rev = reviews[carouselIdx % reviews.length];
+                return (
+                  <motion.div
+                    key={rev.id}
+                    initial={{ opacity: 0, x: 24 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -24 }}
+                    transition={{ duration: 0.3 }}
+                    className="rounded-3xl bg-white p-8 sm:p-10 border border-[#F7C8D8] shadow-md text-center space-y-4"
+                  >
+                    <div className="flex items-center justify-center gap-1">
+                      {Array.from({ length: 5 }).map((_, i) => (
+                        <Star
+                          key={i}
+                          className={`w-5 h-5 ${
+                            i < rev.rating
+                              ? "text-[#D9A08C] fill-[#D9A08C]"
+                              : "text-stone-300"
+                          }`}
+                        />
+                      ))}
                     </div>
-                  )}
+                    <p className="text-base sm:text-lg text-[#5C352A]/85 leading-relaxed italic max-w-xl mx-auto">
+                      &ldquo;{rev.review_text}&rdquo;
+                    </p>
+                    {rev.image_url && (
+                      <div className="relative h-44 w-44 mx-auto rounded-2xl overflow-hidden">
+                        <Image
+                          src={rev.image_url}
+                          alt={`Cake review by ${rev.customer_name}`}
+                          fill
+                          sizes="176px"
+                          className="object-cover"
+                        />
+                      </div>
+                    )}
+                    <p className="font-serif font-bold text-base text-[#5C352A]">
+                      — {rev.customer_name}
+                    </p>
+                  </motion.div>
+                );
+              })()}
+            </AnimatePresence>
+
+            {reviews.length > 1 && (
+              <div className="flex items-center justify-center gap-4 mt-5">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setCarouselIdx(
+                      (i) => (i - 1 + reviews.length) % reviews.length
+                    )
+                  }
+                  aria-label="Previous review"
+                  className="p-2.5 rounded-full bg-white border border-[#F7C8D8] text-[#5C352A] hover:bg-[#FCE8EF] shadow-sm"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <div className="flex items-center gap-1.5">
+                  {reviews.map((r, i) => (
+                    <button
+                      key={r.id}
+                      type="button"
+                      onClick={() => setCarouselIdx(i)}
+                      aria-label={`Review ${i + 1}`}
+                      className={`h-2 rounded-full transition-all ${
+                        i === carouselIdx % reviews.length
+                          ? "w-6 bg-[#5C352A]"
+                          : "w-2 bg-[#D9A08C]/45"
+                      }`}
+                    />
+                  ))}
                 </div>
-                <p className="font-serif font-bold text-sm text-[#5C352A] pt-3 border-t border-[#FCE8EF]">
-                  — {rev.customer_name}
-                </p>
-              </motion.div>
-            ))}
+                <button
+                  type="button"
+                  onClick={() =>
+                    setCarouselIdx((i) => (i + 1) % reviews.length)
+                  }
+                  aria-label="Next review"
+                  className="p-2.5 rounded-full bg-white border border-[#F7C8D8] text-[#5C352A] hover:bg-[#FCE8EF] shadow-sm"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            )}
           </div>
         ) : (
           <div className="rounded-3xl bg-white/80 border border-[#F7C8D8] p-8 text-center mb-12 max-w-xl mx-auto">
