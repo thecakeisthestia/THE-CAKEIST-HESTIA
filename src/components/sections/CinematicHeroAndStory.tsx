@@ -1,12 +1,36 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { Component, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowDown, ArrowRight, Sparkles } from "lucide-react";
 
 gsap.registerPlugin(ScrollTrigger);
+
+const CakeExperience = dynamic(
+  () =>
+    import("@/components/three/CakeExperience").then((m) => m.CakeExperience),
+  { ssr: false }
+);
+
+class WebGLErrorBoundary extends Component<
+  { fallback: React.ReactNode; children: React.ReactNode },
+  { hasError: boolean }
+> {
+  constructor(props: { fallback: React.ReactNode; children: React.ReactNode }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  render() {
+    if (this.state.hasError) return this.props.fallback;
+    return this.props.children;
+  }
+}
 
 interface StoryScene {
   id: string;
@@ -17,85 +41,95 @@ interface StoryScene {
   textColor: string;
   mutedColor: string;
   accentColor: string;
+  isDark: boolean;
 }
 
 const SCENES: StoryScene[] = [
   {
     id: "scene-01",
-    eyebrow: "Scene 01 · The Art of Baking",
-    heading: "BAKED TO PERFECTION.",
+    eyebrow: "Scene 01 · Rotating Cake",
+    heading: "THE ART OF BAKING.",
     subtitle:
       "Rich dark cocoa, farm-fresh butter, and Madagascar vanilla folded gently into every velvety sponge.",
     bg: "#FFF4E6",
     textColor: "#382018",
     mutedColor: "#5C352A",
     accentColor: "#C47B45",
+    isDark: false,
   },
   {
     id: "scene-02",
-    eyebrow: "Scene 02 · Layers of Love",
-    heading: "BUILT IN LAYERS.",
+    eyebrow: "Scene 02 · Exploded Layers",
+    heading: "BUILT WITH LOVE, LAYER BY LAYER.",
     subtitle:
-      "Velvety chocolate sponge, clouds of whipped cream, and glossy ganache balanced in harmony.",
+      "Three moist chocolate sponges, whipped vanilla cream, and ruby strawberry filling floating in harmony.",
     bg: "#C47B45",
     textColor: "#FFF9F1",
     mutedColor: "#FFF4E6",
     accentColor: "#241713",
+    isDark: false,
   },
   {
     id: "scene-03",
-    eyebrow: "Scene 03 · Chocolate Dream",
-    heading: "RICH AT HEART.",
+    eyebrow: "Scene 03 · Cream Application",
+    heading: "EVERY DETAIL MATTERS.",
     subtitle:
-      "Mirror-gloss Belgian chocolate ganache cascading slowly down chilled artisan tiers.",
-    bg: "#382018",
-    textColor: "#FFF4E6",
-    mutedColor: "#F2C7AA",
-    accentColor: "#E9A1B0",
-  },
-  {
-    id: "scene-04",
-    eyebrow: "Scene 04 · The Perfect Decoration",
-    heading: "DECORATED WITH PASSION.",
-    subtitle:
-      "Hand-piped buttercream swirls and sun-ripened strawberries crowned one delicate detail at a time.",
+      "Silky hand-spread buttercream and delicate piped rosettes sculpted smoothly around every tier.",
     bg: "#F2C7AA",
     textColor: "#241713",
     mutedColor: "#382018",
     accentColor: "#C47B45",
+    isDark: false,
+  },
+  {
+    id: "scene-04",
+    eyebrow: "Scene 04 · Chocolate Dripping",
+    heading: "PURE CHOCOLATE PERFECTION.",
+    subtitle:
+      "Mirror-gloss Belgian dark chocolate ganache cascading slowly down chilled artisan tiers.",
+    bg: "#382018",
+    textColor: "#FFF4E6",
+    mutedColor: "#F2C7AA",
+    accentColor: "#E9A1B0",
+    isDark: true,
   },
   {
     id: "scene-05",
-    eyebrow: "Scene 05 · The Perfect Slice",
-    heading: "ONE SLICE. ENDLESS HAPPINESS.",
+    eyebrow: "Scene 05 · Strawberry Decoration",
+    heading: "DECORATED WITH PASSION.",
     subtitle:
-      "Cut cleanly to reveal moist cocoa crumb, silky cream ribbons, and bright berry heart.",
-    bg: "#FFF4E6",
-    textColor: "#382018",
-    mutedColor: "#5C352A",
-    accentColor: "#C47B45",
+      "Sun-ripened strawberries and chocolate curls crowned one delicate detail at a time.",
+    bg: "#E9A1B0",
+    textColor: "#241713",
+    mutedColor: "#382018",
+    accentColor: "#382018",
+    isDark: false,
   },
   {
     id: "scene-06",
-    eyebrow: "Scene 06 · The Final Masterpiece",
-    heading: "MADE TO MAKE MOMENTS.",
+    eyebrow: "Scene 06 · Realistic Cake Cutting",
+    heading: "ONE SLICE. ENDLESS HAPPINESS.",
+    subtitle:
+      "Cut cleanly to reveal moist cocoa crumb, silky cream ribbons, and bright berry heart.",
+    bg: "#FFF9F1",
+    textColor: "#382018",
+    mutedColor: "#5C352A",
+    accentColor: "#C47B45",
+    isDark: false,
+  },
+  {
+    id: "scene-07",
+    eyebrow: "Scene 07 · Final Masterpiece",
+    heading: "MADE FOR YOUR SWEETEST MOMENTS.",
     subtitle:
       "Handcrafted fresh to order in Madurai for birthdays, weddings, and unforgettable celebrations.",
     bg: "#241713",
     textColor: "#FFF4E6",
     mutedColor: "#F2C7AA",
     accentColor: "#E9A1B0",
+    isDark: true,
   },
 ];
-
-function smoothstep(edge0: number, edge1: number, x: number): number {
-  const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
-  return t * t * (3 - 2 * t);
-}
-
-function bell(a: number, b: number, c: number, d: number, x: number): number {
-  return smoothstep(a, b, x) * (1 - smoothstep(c, d, x));
-}
 
 export function CinematicHeroAndStory({
   onOrderNow,
@@ -103,40 +137,70 @@ export function CinematicHeroAndStory({
   onOrderNow: () => void;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const stageRef = useRef<HTMLDivElement>(null);
-  const heroCakeRef = useRef<HTMLDivElement>(null);
-  const spongeRef = useRef<HTMLDivElement>(null);
-  const layersGroupRef = useRef<HTMLDivElement>(null);
-  const layerBaseRef = useRef<HTMLDivElement>(null);
-  const layerCreamRef = useRef<HTMLDivElement>(null);
-  const layerChocRef = useRef<HTMLDivElement>(null);
-  const layerTopRef = useRef<HTMLDivElement>(null);
-  const slicedCakeRef = useRef<HTMLDivElement>(null);
+  const scrollProgressRef = useRef(0);
+  const pointerRef = useRef({ x: 0, y: 0 });
+  const dragRotRef = useRef({ x: 0, y: 0 });
+  const draggingRef = useRef(false);
+  const lastDragPosRef = useRef({ x: 0, y: 0 });
 
-  const [activeScene, setActiveScene] = useState(-1); // -1 = Hero, 0..5 = Scene 01..06
-  const [pointer, setPointer] = useState({ x: 0, y: 0 });
+  const [activeScene, setActiveScene] = useState(-1); // -1 = Hero, 0..6 = Scene 01..07
+  const [isMobile, setIsMobile] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [webglReady, setWebglReady] = useState(true);
 
   useEffect(() => {
     const raf = requestAnimationFrame(() => {
+      setIsMobile(window.innerWidth < 768);
       setReducedMotion(
         window.matchMedia("(prefers-reduced-motion: reduce)").matches
       );
+      try {
+        const canvas = document.createElement("canvas");
+        const gl =
+          canvas.getContext("webgl") || canvas.getContext("experimental-webgl");
+        if (!gl) setWebglReady(false);
+      } catch {
+        setWebglReady(false);
+      }
     });
-    return () => cancelAnimationFrame(raf);
+
+    const onResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener("resize", onResize, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", onResize);
+    };
   }, []);
 
   useEffect(() => {
     const onPointerMove = (e: PointerEvent) => {
-      if (window.innerWidth < 768 || reducedMotion) return;
-      setPointer({
-        x: (e.clientX / window.innerWidth - 0.5) * 2,
-        y: (e.clientY / window.innerHeight - 0.5) * 2,
-      });
+      if (draggingRef.current) {
+        const dx = e.clientX - lastDragPosRef.current.x;
+        const dy = e.clientY - lastDragPosRef.current.y;
+        dragRotRef.current.y += dx * 0.008;
+        dragRotRef.current.x = Math.max(
+          -0.6,
+          Math.min(0.6, dragRotRef.current.x + dy * 0.005)
+        );
+        lastDragPosRef.current = { x: e.clientX, y: e.clientY };
+        return;
+      }
+      if (isMobile) return;
+      pointerRef.current.x = (e.clientX / window.innerWidth - 0.5) * 2;
+      pointerRef.current.y = -(e.clientY / window.innerHeight - 0.5) * 2;
     };
+
+    const onPointerUp = () => {
+      draggingRef.current = false;
+    };
+
     window.addEventListener("pointermove", onPointerMove, { passive: true });
-    return () => window.removeEventListener("pointermove", onPointerMove);
-  }, [reducedMotion]);
+    window.addEventListener("pointerup", onPointerUp, { passive: true });
+    return () => {
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+    };
+  }, [isMobile]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -147,58 +211,19 @@ export function CinematicHeroAndStory({
         trigger: container,
         start: "top top",
         end: "bottom bottom",
-        scrub: 0.35,
+        scrub: 0.4,
         onUpdate: (self) => {
           const p = self.progress;
+          scrollProgressRef.current = p;
 
-          if (p < 0.12) {
+          if (p < 0.11) {
             setActiveScene(-1);
           } else {
             const idx = Math.min(
-              5,
-              Math.floor(((p - 0.12) / 0.88) * SCENES.length)
+              6,
+              Math.floor(((p - 0.11) / 0.89) * SCENES.length)
             );
             setActiveScene(idx);
-          }
-
-          // Smooth visual choreography across 0..1
-          const s1 = bell(0.1, 0.16, 0.24, 0.3, p); // Scene 01: Sponge
-          const s2 = bell(0.24, 0.3, 0.4, 0.46, p); // Scene 02: Exploded Layers
-          const s3 = bell(0.42, 0.48, 0.56, 0.62, p); // Scene 03: Chocolate Dream
-          const s5 = bell(0.73, 0.78, 0.88, 0.93, p); // Scene 05: Sliced Cake
-          const wholeWeight = Math.max(0, 1 - Math.max(s1, s2, s5));
-
-          if (heroCakeRef.current) {
-            const scale = 0.95 + wholeWeight * 0.12 + s3 * 0.08;
-            const rotY = p * 45;
-            heroCakeRef.current.style.opacity = String(wholeWeight);
-            heroCakeRef.current.style.transform = `perspective(1200px) scale(${scale}) rotateY(${rotY % 18 - 9}deg)`;
-          }
-
-          if (spongeRef.current) {
-            spongeRef.current.style.opacity = String(s1);
-            spongeRef.current.style.transform = `scale(${0.88 + s1 * 0.18}) translateY(${(1 - s1) * 24}px)`;
-          }
-
-          if (layersGroupRef.current) {
-            layersGroupRef.current.style.opacity = String(s2);
-          }
-          if (layerBaseRef.current) {
-            layerBaseRef.current.style.transform = `translateY(${s2 * 88}px) scale(${0.92 + s2 * 0.08})`;
-          }
-          if (layerCreamRef.current) {
-            layerCreamRef.current.style.transform = `translateY(${s2 * 22}px) translateX(${s2 * -14}px) scale(${0.92 + s2 * 0.08})`;
-          }
-          if (layerChocRef.current) {
-            layerChocRef.current.style.transform = `translateY(${s2 * -36}px) translateX(${s2 * 14}px) scale(${0.92 + s2 * 0.08})`;
-          }
-          if (layerTopRef.current) {
-            layerTopRef.current.style.transform = `translateY(${s2 * -95}px) scale(${0.92 + s2 * 0.08})`;
-          }
-
-          if (slicedCakeRef.current) {
-            slicedCakeRef.current.style.opacity = String(s5);
-            slicedCakeRef.current.style.transform = `scale(${0.9 + s5 * 0.16}) translateY(${(1 - s5) * 20}px)`;
           }
         },
       });
@@ -209,19 +234,35 @@ export function CinematicHeroAndStory({
 
   const currentBg =
     activeScene === -1 ? "#241713" : SCENES[activeScene]?.bg || "#241713";
+  const isDarkScene =
+    activeScene === -1 ? true : Boolean(SCENES[activeScene]?.isDark);
 
   const scrollTo = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
   };
+
+  const fallbackCake = (
+    <div className="w-full h-full flex items-center justify-center p-8">
+      <div className="relative w-72 h-72 sm:w-96 sm:h-96">
+        <Image
+          src="/images/stack/cake-top.png"
+          alt="Handcrafted 3D Cake"
+          fill
+          className="object-contain drop-shadow-[0_30px_45px_rgba(0,0,0,0.45)]"
+          priority
+        />
+      </div>
+    </div>
+  );
 
   return (
     <section
       id="home"
       ref={containerRef}
       className="relative w-full"
-      style={{ height: "620vh" }}
+      style={{ height: "720vh" }}
     >
-      {/* Sticky Full-Viewport Cinematic Stage */}
+      {/* Sticky Full-Viewport 3D Cake Stage */}
       <div
         className="sticky top-0 h-screen w-full overflow-hidden transition-colors duration-700 ease-out"
         style={{ backgroundColor: currentBg }}
@@ -231,251 +272,166 @@ export function CinematicHeroAndStory({
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
           style={{
-            background:
-              activeScene === -1 || activeScene === 2 || activeScene === 5
-                ? "radial-gradient(circle at 66% 50%, rgba(242,199,170,0.22) 0%, rgba(36,23,19,0) 62%)"
-                : "radial-gradient(circle at 66% 50%, rgba(255,249,241,0.5) 0%, rgba(255,244,230,0) 65%)",
+            background: isDarkScene
+              ? "radial-gradient(circle at 50% 48%, rgba(242,199,170,0.22) 0%, rgba(36,23,19,0) 60%)"
+              : "radial-gradient(circle at 50% 48%, rgba(255,249,241,0.55) 0%, rgba(255,244,230,0) 65%)",
           }}
         />
 
-        {/* Photorealistic Studio Cake Stage (Right Side on Desktop, Top-Center on Mobile) */}
+        {/* EXACT CENTRE 3D CAKE CANVAS (Interactive Drag-to-Rotate) */}
         <div
-          ref={stageRef}
-          className="absolute inset-x-0 top-16 bottom-[36%] lg:inset-y-0 lg:left-[38%] lg:right-6 flex items-center justify-center pointer-events-none"
-          style={{
-            transform: reducedMotion
-              ? undefined
-              : `translate3d(${pointer.x * 10}px, ${pointer.y * 8}px, 0)`,
-            transition: "transform 0.25s ease-out",
+          className="absolute inset-0 cursor-grab active:cursor-grabbing"
+          onPointerDown={(e) => {
+            draggingRef.current = true;
+            lastDragPosRef.current = { x: e.clientX, y: e.clientY };
           }}
         >
-          <div className="relative w-[300px] h-[300px] sm:w-[400px] sm:h-[400px] lg:w-[520px] lg:h-[520px] flex items-center justify-center">
-            {/* Whole Signature Decorated Cake (Hero, Scene 03, Scene 04, Scene 06) */}
-            <div
-              ref={heroCakeRef}
-              className="absolute inset-0 flex items-center justify-center will-change-transform"
-              style={{ opacity: 1 }}
-            >
-              <Image
-                src="/images/stack/cake-top.png"
-                alt="Handcrafted Belgian Chocolate & Strawberry Cake"
-                fill
-                sizes="(max-width: 768px) 320px, 520px"
-                className="object-contain drop-shadow-[0_32px_48px_rgba(0,0,0,0.45)]"
-                priority
+          {webglReady ? (
+            <WebGLErrorBoundary fallback={fallbackCake}>
+              <CakeExperience
+                scrollProgressRef={scrollProgressRef}
+                pointerRef={pointerRef}
+                dragRotRef={dragRotRef}
+                isMobile={isMobile}
+                reducedMotion={reducedMotion}
+                isDarkScene={isDarkScene}
               />
-            </div>
-
-            {/* Scene 01: Freshly Baked Moist Sponge */}
-            <div
-              ref={spongeRef}
-              className="absolute inset-0 flex items-center justify-center will-change-transform"
-              style={{ opacity: 0 }}
-            >
-              <Image
-                src="/images/stack/sponge-layer.png"
-                alt="Freshly baked moist chocolate sponge layer"
-                fill
-                sizes="(max-width: 768px) 320px, 520px"
-                className="object-contain drop-shadow-[0_28px_40px_rgba(56,32,24,0.35)]"
-              />
-            </div>
-
-            {/* Scene 02: Exploded Real Photographic Layers */}
-            <div
-              ref={layersGroupRef}
-              className="absolute inset-0 flex items-center justify-center will-change-transform"
-              style={{ opacity: 0 }}
-            >
-              <div
-                ref={layerBaseRef}
-                className="absolute w-[78%] h-[42%] will-change-transform"
-              >
-                <Image
-                  src="/images/stack/cake-base.png"
-                  alt="Bottom chocolate sponge layer"
-                  fill
-                  sizes="400px"
-                  className="object-contain drop-shadow-xl"
-                />
-              </div>
-              <div
-                ref={layerCreamRef}
-                className="absolute w-[76%] h-[38%] will-change-transform"
-              >
-                <Image
-                  src="/images/stack/cream-layer.png"
-                  alt="Whipped vanilla cream layer"
-                  fill
-                  sizes="400px"
-                  className="object-contain drop-shadow-xl"
-                />
-              </div>
-              <div
-                ref={layerChocRef}
-                className="absolute w-[74%] h-[34%] will-change-transform"
-              >
-                <Image
-                  src="/images/stack/chocolate-slab.png"
-                  alt="Belgian chocolate ganache layer"
-                  fill
-                  sizes="400px"
-                  className="object-contain drop-shadow-xl"
-                />
-              </div>
-              <div
-                ref={layerTopRef}
-                className="absolute w-[82%] h-[44%] will-change-transform"
-              >
-                <Image
-                  src="/images/stack/cake-top.png"
-                  alt="Decorated strawberry crown"
-                  fill
-                  sizes="420px"
-                  className="object-contain drop-shadow-2xl"
-                />
-              </div>
-            </div>
-
-            {/* Scene 05: Real Sliced Cake + Inner Layers + Knife */}
-            <div
-              ref={slicedCakeRef}
-              className="absolute inset-0 flex items-center justify-center will-change-transform"
-              style={{ opacity: 0 }}
-            >
-              <Image
-                src="/images/stack/sliced-cake.png"
-                alt="Sliced chocolate strawberry cake revealing inner sponge and cream layers"
-                fill
-                sizes="(max-width: 768px) 320px, 520px"
-                className="object-contain drop-shadow-[0_32px_48px_rgba(56,32,24,0.35)]"
-              />
-            </div>
-          </div>
+            </WebGLErrorBoundary>
+          ) : (
+            fallbackCake
+          )}
         </div>
 
-        {/* Hero Typography Overlay (activeScene === -1) */}
+        {/* HERO OVERLAY — Framed Around the Center 3D Cake */}
         <div
-          className={`relative z-10 max-w-7xl mx-auto h-full px-5 sm:px-8 lg:px-12 pt-24 sm:pt-28 flex flex-col justify-end pb-12 lg:justify-center lg:pb-0 transition-all duration-500 ${
+          className={`relative z-10 max-w-7xl mx-auto h-full px-5 sm:px-8 lg:px-12 pt-24 pb-8 flex flex-col justify-between pointer-events-none transition-all duration-500 ${
             activeScene === -1
-              ? "opacity-100 translate-y-0 pointer-events-auto"
-              : "opacity-0 -translate-y-6 pointer-events-none absolute inset-0"
+              ? "opacity-100 translate-y-0"
+              : "opacity-0 -translate-y-4"
           }`}
         >
-          <div className="max-w-xl">
-            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FFF4E6]/10 border border-[#F2C7AA]/30 text-[#F2C7AA] text-[11px] font-semibold uppercase tracking-[0.22em] mb-5 backdrop-blur-sm">
-              <Sparkles className="w-3.5 h-3.5" />
-              Madurai&apos;s Luxury Home Baking Studio
-            </span>
-
-            <h1 className="font-serif text-4xl sm:text-6xl lg:text-7xl font-bold text-[#FFF4E6] leading-[1.03] tracking-tight uppercase">
-              MADE WITH LOVE.
-              <span className="block text-[#F2C7AA] mt-1">
-                CRAFTED TO DELIGHT.
+          {/* Top-Left Brand Eyebrow */}
+          <div className="flex items-start justify-between gap-4">
+            <div className="max-w-xs sm:max-w-sm">
+              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FFF4E6]/10 border border-[#F2C7AA]/30 text-[#F2C7AA] text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.22em] backdrop-blur-sm">
+                <Sparkles className="w-3.5 h-3.5" />
+                The Cakeist Hestia
               </span>
-            </h1>
-
-            <p className="mt-5 text-sm sm:text-base lg:text-lg text-[#FFF4E6]/80 max-w-md leading-relaxed">
-              Every celebration deserves something extraordinary. Discover
-              handcrafted cakes made fresh with love.
-            </p>
-
-            <div className="mt-8 flex flex-wrap items-center gap-3.5">
-              <button
-                type="button"
-                onClick={() => scrollTo("cakes")}
-                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#FFF4E6] text-[#241713] text-xs font-bold uppercase tracking-[0.16em] hover:bg-[#F2C7AA] transition-all shadow-lg"
-              >
-                <span>DISCOVER OUR CAKES</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => scrollTo("customise")}
-                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full border border-[#F2C7AA]/45 text-[#FFF4E6] text-xs font-bold uppercase tracking-[0.16em] hover:bg-[#FFF4E6]/10 transition-all"
-              >
-                <span>CREATE YOUR CAKE</span>
-              </button>
+              <h1 className="mt-3 font-serif text-3xl sm:text-5xl lg:text-6xl font-bold text-[#FFF4E6] leading-[1.03] tracking-tight uppercase drop-shadow-md">
+                Every Cake Tells a Sweet Story
+              </h1>
             </div>
+
+            <p className="hidden md:block max-w-xs text-right text-sm text-[#F2C7AA]/90 leading-relaxed pt-2">
+              Handcrafted happiness, freshly baked in Madurai. Drag the cake to
+              rotate or scroll to experience its creation.
+            </p>
           </div>
 
-          {/* Subtle Scroll Indicator */}
-          <button
-            type="button"
-            onClick={() => scrollTo("experience")}
-            className="hidden sm:inline-flex items-center gap-2.5 text-[#F2C7AA]/85 hover:text-[#FFF4E6] text-xs uppercase tracking-[0.2em] font-semibold mt-10 w-fit transition-colors"
-          >
-            <span className="w-7 h-10 rounded-full border border-[#F2C7AA]/50 flex items-start justify-center p-1.5">
-              <ArrowDown className="w-3.5 h-3.5 animate-bounce" />
-            </span>
-            <span>Scroll to experience the art of cake</span>
-          </button>
+          {/* Bottom Controls Around Cake */}
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pointer-events-auto">
+            <div>
+              <p className="md:hidden text-xs text-[#F2C7AA]/90 mb-3 max-w-xs">
+                Handcrafted happiness, freshly baked in Madurai.
+              </p>
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => scrollTo("cakes")}
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#FFF4E6] text-[#241713] text-xs font-bold uppercase tracking-[0.16em] hover:bg-[#F2C7AA] transition-all shadow-lg"
+                >
+                  <span>EXPLORE CAKES</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollTo("customise")}
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-[#F2C7AA]/45 bg-[#241713]/55 backdrop-blur-sm text-[#FFF4E6] text-xs font-bold uppercase tracking-[0.16em] hover:bg-[#FFF4E6]/10 transition-all"
+                >
+                  <span>CREATE YOUR CAKE</span>
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => scrollTo("experience")}
+              className="hidden sm:inline-flex items-center gap-2.5 text-[#F2C7AA]/90 hover:text-[#FFF4E6] text-xs uppercase tracking-[0.2em] font-semibold transition-colors"
+            >
+              <span className="w-6 h-9 rounded-full border border-[#F2C7AA]/50 flex items-start justify-center p-1">
+                <ArrowDown className="w-3.5 h-3.5 animate-bounce" />
+              </span>
+              <span>Scroll to experience</span>
+            </button>
+          </div>
         </div>
 
-        {/* Scenes 01 - 06 Editorial Storytelling Overlay */}
+        {/* SCENES 01 - 07 EDITORIAL OVERLAYS (Framed Around Center Cake) */}
         {SCENES.map((scene, idx) => {
           const isActive = activeScene === idx;
           return (
             <div
               key={scene.id}
-              className={`absolute inset-0 z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pt-24 flex flex-col justify-end pb-12 lg:justify-center lg:pb-0 transition-all duration-500 ${
+              className={`absolute inset-0 z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pt-24 pb-10 flex flex-col justify-between pointer-events-none transition-all duration-500 ${
                 isActive
-                  ? "opacity-100 translate-y-0 pointer-events-auto"
-                  : "opacity-0 translate-y-6 pointer-events-none"
+                  ? "opacity-100 translate-y-0"
+                  : "opacity-0 translate-y-4"
               }`}
             >
-              <div className="max-w-lg">
-                <p
-                  className="text-xs font-bold uppercase tracking-[0.24em] mb-3"
-                  style={{ color: scene.accentColor }}
-                >
-                  {scene.eyebrow}
-                </p>
+              {/* Top-Left Editorial Heading + Top-Right Description */}
+              <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+                <div className="max-w-md">
+                  <p
+                    className="text-[11px] font-bold uppercase tracking-[0.24em] mb-2"
+                    style={{ color: scene.accentColor }}
+                  >
+                    {scene.eyebrow}
+                  </p>
+                  <h2
+                    className="font-serif text-3xl sm:text-5xl lg:text-6xl font-bold leading-[1.02] tracking-tight uppercase"
+                    style={{ color: scene.textColor }}
+                  >
+                    {scene.heading}
+                  </h2>
+                </div>
 
-                <h2
-                  className="font-serif text-4xl sm:text-5xl lg:text-7xl font-bold leading-[1.02] tracking-tight uppercase"
-                  style={{ color: scene.textColor }}
-                >
-                  {scene.heading}
-                </h2>
-
                 <p
-                  className="mt-4 text-sm sm:text-base lg:text-lg leading-relaxed max-w-md"
+                  className="max-w-xs text-xs sm:text-sm md:text-right leading-relaxed md:pt-5"
                   style={{ color: scene.mutedColor }}
                 >
                   {scene.subtitle}
                 </p>
-
-                {idx === 5 && (
-                  <div className="mt-8 flex flex-wrap items-center gap-4">
-                    <div className="relative w-12 h-12 rounded-full overflow-hidden border border-[#F2C7AA]/60">
-                      <Image
-                        src="/images/logo.png"
-                        alt="The Cakeist Hestia"
-                        fill
-                        sizes="48px"
-                        className="object-cover"
-                      />
-                    </div>
-                    <button
-                      type="button"
-                      onClick={onOrderNow}
-                      className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#E9A1B0] text-[#241713] text-xs font-bold uppercase tracking-[0.18em] hover:bg-[#F2C7AA] transition-all shadow-lg"
-                    >
-                      <span>ORDER YOUR MASTERPIECE</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </button>
-                  </div>
-                )}
               </div>
+
+              {/* Bottom CTA for Scene 07 */}
+              {idx === 6 && isActive && (
+                <div className="flex flex-wrap items-center gap-4 pointer-events-auto">
+                  <div className="relative w-12 h-12 rounded-full overflow-hidden border border-[#F2C7AA]/60">
+                    <Image
+                      src="/images/logo.png"
+                      alt="The Cakeist Hestia"
+                      fill
+                      sizes="48px"
+                      className="object-cover"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={onOrderNow}
+                    className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#E9A1B0] text-[#241713] text-xs font-bold uppercase tracking-[0.18em] hover:bg-[#F2C7AA] transition-all shadow-lg"
+                  >
+                    <span>ORDER YOUR CAKE.</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
+              )}
             </div>
           );
         })}
 
-        {/* Minimal Scene Progress Indicator */}
-        <div className="hidden md:flex fixed right-6 top-1/2 -translate-y-1/2 z-20 flex-col gap-2.5 pointer-events-none">
-          {[-1, 0, 1, 2, 3, 4, 5].map((i) => (
+        {/* Minimal Scene Progress Dots */}
+        <div className="hidden md:flex fixed right-6 top-1/2 -translate-y-1/2 z-20 flex-col gap-2 pointer-events-none">
+          {[-1, 0, 1, 2, 3, 4, 5, 6].map((i) => (
             <span
               key={i}
               className={`block w-1.5 rounded-full transition-all duration-300 ${
@@ -492,7 +448,7 @@ export function CinematicHeroAndStory({
       <div
         id="experience"
         className="absolute left-0 w-full h-px pointer-events-none"
-        style={{ top: "16%" }}
+        style={{ top: "14%" }}
       />
     </section>
   );
