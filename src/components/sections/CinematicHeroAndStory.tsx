@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ArrowDown, ArrowRight, Sparkles } from "lucide-react";
+import { ArrowDown, ArrowRight } from "lucide-react";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -216,12 +216,12 @@ export function CinematicHeroAndStory({
           const p = self.progress;
           scrollProgressRef.current = p;
 
-          if (p < 0.11) {
+          if (p < 0.08) {
             setActiveScene(-1);
           } else {
             const idx = Math.min(
               6,
-              Math.floor(((p - 0.11) / 0.89) * SCENES.length)
+              Math.floor(((p - 0.08) / 0.92) * SCENES.length)
             );
             setActiveScene(idx);
           }
@@ -302,68 +302,24 @@ export function CinematicHeroAndStory({
           )}
         </div>
 
-        {/* HERO OVERLAY — Framed Around the Center 3D Cake */}
+        {/* HERO OVERLAY — Pure Cake First, Subtle Scroll Hint at Bottom */}
         <div
-          className={`relative z-10 max-w-7xl mx-auto h-full px-5 sm:px-8 lg:px-12 pt-24 pb-8 flex flex-col justify-between pointer-events-none transition-all duration-500 ${
+          className={`relative z-10 max-w-7xl mx-auto h-full px-5 sm:px-8 lg:px-12 pb-8 flex flex-col justify-end items-center pointer-events-none transition-all duration-500 ${
             activeScene === -1
               ? "opacity-100 translate-y-0"
               : "opacity-0 -translate-y-4"
           }`}
         >
-          {/* Top-Left Brand Eyebrow */}
-          <div className="flex items-start justify-between gap-4">
-            <div className="max-w-xs sm:max-w-sm">
-              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FFF4E6]/10 border border-[#F2C7AA]/30 text-[#F2C7AA] text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.22em] backdrop-blur-sm">
-                <Sparkles className="w-3.5 h-3.5" />
-                The Cakeist Hestia
-              </span>
-              <h1 className="mt-3 font-serif text-3xl sm:text-5xl lg:text-6xl font-bold text-[#FFF4E6] leading-[1.03] tracking-tight uppercase drop-shadow-md">
-                Every Cake Tells a Sweet Story
-              </h1>
-            </div>
-
-            <p className="hidden md:block max-w-xs text-right text-sm text-[#F2C7AA]/90 leading-relaxed pt-2">
-              Handcrafted happiness, freshly baked in Madurai. Drag the cake to
-              rotate or scroll to experience its creation.
-            </p>
-          </div>
-
-          {/* Bottom Controls Around Cake */}
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pointer-events-auto">
-            <div>
-              <p className="md:hidden text-xs text-[#F2C7AA]/90 mb-3 max-w-xs">
-                Handcrafted happiness, freshly baked in Madurai.
-              </p>
-              <div className="flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => scrollTo("cakes")}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#FFF4E6] text-[#241713] text-xs font-bold uppercase tracking-[0.16em] hover:bg-[#F2C7AA] transition-all shadow-lg"
-                >
-                  <span>EXPLORE CAKES</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => scrollTo("customise")}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-[#F2C7AA]/45 bg-[#241713]/55 backdrop-blur-sm text-[#FFF4E6] text-xs font-bold uppercase tracking-[0.16em] hover:bg-[#FFF4E6]/10 transition-all"
-                >
-                  <span>CREATE YOUR CAKE</span>
-                </button>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => scrollTo("experience")}
-              className="hidden sm:inline-flex items-center gap-2.5 text-[#F2C7AA]/90 hover:text-[#FFF4E6] text-xs uppercase tracking-[0.2em] font-semibold transition-colors"
-            >
-              <span className="w-6 h-9 rounded-full border border-[#F2C7AA]/50 flex items-start justify-center p-1">
-                <ArrowDown className="w-3.5 h-3.5 animate-bounce" />
-              </span>
-              <span>Scroll to experience</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => scrollTo("experience")}
+            className="pointer-events-auto inline-flex items-center gap-2.5 text-[#F2C7AA]/90 hover:text-[#FFF4E6] text-xs uppercase tracking-[0.22em] font-semibold transition-colors"
+          >
+            <span className="w-6 h-9 rounded-full border border-[#F2C7AA]/50 flex items-start justify-center p-1">
+              <ArrowDown className="w-3.5 h-3.5 animate-bounce" />
+            </span>
+            <span>Scroll</span>
+          </button>
         </div>
 
         {/* SCENES 01 - 07 EDITORIAL OVERLAYS (Framed Around Center Cake) */}
