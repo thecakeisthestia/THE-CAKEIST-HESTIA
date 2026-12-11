@@ -132,7 +132,7 @@ export function AboutSection({ about, contact }: AboutSectionProps) {
               <a
                 href={buildGoogleMapsUrl(
                   contact.location ||
-                    "186, Marudhu Pandiyar Nagar, 7th Street, Road, Theppakulam, Chinna Anuppanadi, Madurai, Tamil Nadu 625020"
+                    "186, Maruthupandiyar Nagar 7th Street, Opposite to Angalaparameshwari Temple, Anuppanadi, Theppakulam Road, Madurai 625009"
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -144,7 +144,7 @@ export function AboutSection({ about, contact }: AboutSectionProps) {
                 </h3>
                 <p className="text-xs text-[#382018]/75 mt-1.5 line-clamp-2 leading-relaxed">
                   {contact.location ||
-                    "186, Marudhu Pandiyar Nagar, 7th Street, Road, Theppakulam, Chinna Anuppanadi, Madurai, Tamil Nadu 625020"}
+                    "186, Maruthupandiyar Nagar 7th Street, Opposite to Angalaparameshwari Temple, Anuppanadi, Theppakulam Road, Madurai 625009"}
                 </p>
               </a>
             </div>

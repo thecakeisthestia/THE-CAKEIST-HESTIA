@@ -31,10 +31,10 @@ export function BakeryJsonLd() {
     address: {
       "@type": "PostalAddress",
       streetAddress:
-        "186, Marudhu Pandiyar Nagar, 7th Street, Road, Theppakulam, Chinna Anuppanadi",
+        "186, Maruthupandiyar Nagar 7th Street, Opposite to Angalaparameshwari Temple, Anuppanadi, Theppakulam Road",
       addressLocality: "Madurai",
       addressRegion: "Tamil Nadu",
-      postalCode: "625020",
+      postalCode: "625009",
       addressCountry: "IN",
     },
     geo: {

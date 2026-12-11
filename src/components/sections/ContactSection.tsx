@@ -109,7 +109,7 @@ export function ContactSection({ contact }: { contact: ContactSettings }) {
               <a
                 href={buildGoogleMapsUrl(
                   contact.location ||
-                    "186, Marudhu Pandiyar Nagar, 7th Street, Road, Theppakulam, Chinna Anuppanadi, Madurai, Tamil Nadu 625020"
+                    "186, Maruthupandiyar Nagar 7th Street, Opposite to Angalaparameshwari Temple, Anuppanadi, Theppakulam Road, Madurai 625009"
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -122,7 +122,7 @@ export function ContactSection({ contact }: { contact: ContactSettings }) {
                   </h3>
                   <p className="text-sm text-[#5C352A]/75 leading-relaxed">
                     {contact.location ||
-                      "186, Marudhu Pandiyar Nagar, 7th Street, Road, Theppakulam, Chinna Anuppanadi, Madurai, Tamil Nadu 625020"}
+                      "186, Maruthupandiyar Nagar 7th Street, Opposite to Angalaparameshwari Temple, Anuppanadi, Theppakulam Road, Madurai 625009"}
                   </p>
                 </div>
               </a>
@@ -149,7 +149,7 @@ export function ContactSection({ contact }: { contact: ContactSettings }) {
                   title="The Cakeist Hestia Madurai Location"
                   src={`https://maps.google.com/maps?q=${encodeURIComponent(
                     contact.location ||
-                      "186, Marudhu Pandiyar Nagar, 7th Street, Road, Theppakulam, Chinna Anuppanadi, Madurai, Tamil Nadu 625020"
+                      "186, Maruthupandiyar Nagar 7th Street, Opposite to Angalaparameshwari Temple, Anuppanadi, Theppakulam Road, Madurai 625009"
                   )}&t=&z=15&ie=UTF8&iwloc=&output=embed`}
                   className="w-full h-full border-0"
                   loading="lazy"

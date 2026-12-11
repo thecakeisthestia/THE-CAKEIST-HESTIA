@@ -109,7 +109,7 @@ export function Footer({ contact }: { contact: ContactSettings }) {
             <a
               href={buildGoogleMapsUrl(
                 contact.location ||
-                  "186, Marudhu Pandiyar Nagar, 7th Street, Road, Theppakulam, Chinna Anuppanadi, Madurai, Tamil Nadu 625020"
+                  "186, Maruthupandiyar Nagar 7th Street, Opposite to Angalaparameshwari Temple, Anuppanadi, Theppakulam Road, Madurai 625009"
               )}
               target="_blank"
               rel="noopener noreferrer"
@@ -117,7 +117,7 @@ export function Footer({ contact }: { contact: ContactSettings }) {
             >
               📍{" "}
               {contact.location ||
-                "186, Marudhu Pandiyar Nagar, 7th Street, Road, Theppakulam, Chinna Anuppanadi, Madurai, Tamil Nadu 625020"}
+                "186, Maruthupandiyar Nagar 7th Street, Opposite to Angalaparameshwari Temple, Anuppanadi, Theppakulam Road, Madurai 625009"}
             </a>
             <p className="text-sm text-[#FFF7EB]/80">
               WhatsApp: +91 {contact.whatsapp_number || "9025658985"}

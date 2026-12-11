@@ -1545,7 +1545,7 @@ export function AdminDashboardClient({
                       },
                     })
                   }
-                  placeholder="186, Marudhu Pandiyar Nagar..."
+                  placeholder="186, Maruthupandiyar Nagar 7th Street..."
                   className="w-full px-4 py-2.5 rounded-2xl bg-[#FFF7EB] border border-[#F7C8D8] text-sm"
                 />
               </div>

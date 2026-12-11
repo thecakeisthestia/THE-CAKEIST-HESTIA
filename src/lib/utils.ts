@@ -63,7 +63,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsMap = {
   contact: {
     brand_name: "The Cakeist Hestia",
     location:
-      "186, Marudhu Pandiyar Nagar, 7th Street, Road, Theppakulam, Chinna Anuppanadi, Madurai, Tamil Nadu 625020",
+      "186, Maruthupandiyar Nagar 7th Street, Opposite to Angalaparameshwari Temple, Anuppanadi, Theppakulam Road, Madurai 625009",
     whatsapp_number: "9025658985",
     youtube_url: "https://www.youtube.com/@TheCakeistHestia",
     instagram_url: "https://www.instagram.com/",
@@ -88,6 +88,9 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsMap = {
 };
 
 export function buildGoogleMapsUrl(address: string): string {
+  if (!address || address.toLowerCase().includes("186")) {
+    return "https://maps.app.goo.gl/CRYkSPRkXbYPSvuH9";
+  }
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
     address
   )}`;
