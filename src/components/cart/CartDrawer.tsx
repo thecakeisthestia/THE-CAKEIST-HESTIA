@@ -232,7 +232,7 @@ export function CartDrawer({
                           </div>
 
                           <div className="text-right">
-                            <span className="font-serif font-bold text-base text-[#5C352A]">
+                            <span className="font-serif font-extrabold text-lg text-black">
                               {formatINR(item.unit_price * item.quantity)}
                             </span>
                           </div>

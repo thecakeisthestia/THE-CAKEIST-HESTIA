@@ -300,7 +300,7 @@ export function ProductDetailModal({
                   <span className="block text-[11px] text-[#5C352A]/60 font-medium">
                     Total Price
                   </span>
-                  <span className="font-serif text-2xl font-bold text-[#5C352A]">
+                  <span className="font-serif text-3xl font-extrabold text-black tracking-tight">
                     {formatINR(totalPrice)}
                   </span>
                 </div>

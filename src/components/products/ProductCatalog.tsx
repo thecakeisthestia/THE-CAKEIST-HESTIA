@@ -380,7 +380,7 @@ export function ProductCatalog({
                       <span className="block text-[11px] uppercase tracking-wider text-[#5C352A]/55 font-semibold">
                         Starting at
                       </span>
-                      <span className="font-serif text-2xl font-bold text-[#5C352A]">
+                      <span className="font-serif text-3xl font-extrabold text-black tracking-tight">
                         {formatINR(Number(product.base_price))}
                       </span>
                     </div>
